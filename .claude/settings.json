@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)"
+    ],
+    "deny": [
+      "Edit(./Bases de datos/Datos_BID/**)",
+      "Write(./Bases de datos/Datos_BID/**)",
+      "Edit(./Bases de datos/Manuales de ENFR/**)",
+      "Write(./Bases de datos/Manuales de ENFR/**)",
+      "Read(./.env)"
+    ]
+  }
+}
