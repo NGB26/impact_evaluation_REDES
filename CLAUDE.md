@@ -6,18 +6,17 @@ sobre control de hipertensión y diabetes. Extiende la evaluación de Ferrante (
 Insumo posterior: análisis económico del POFMCA / mecanismos de coordinación asistencial.
 
 ## Estructura del repo
-- `Bases de datos/` microdatos y do-files actuales (`main_dofile.do`, `analysis2005-09-13.do` de Ferrante). NO se mueve por ahora.
+- `code` do-files actuales (`main_dofile.do`, `analysis2005-09-13.do` de Ferrante).
 - `docs/` plan, decisiones, notas de datos y referencias. Ver @docs/PLAN.md, @docs/DECISIONES.md, @docs/DATOS.md
 - `.claude/` reglas, skills y subagentes del proyecto.
 
 ## Diseño econométrico (decisiones vigentes)
-- DiD con tratamiento escalonado y NO absorbente, 24 provincias, corte transversal repetido.
-- Población: `cobertura==0` (solo cobertura pública), edad >= 40.
-- Outcomes: `presion`, `glucemia`, `trat_hiper`, `trat_diab`. Placebo: variables de `colesterol`.
+- DiD con tratamiento escalonado, 24 provincias, corte transversal repetido.
+- Población: `cobertura==0` (solo cobertura pública), edad >= 40 (se varía en los análisis de sensibilidad y chequeos de robustez). 
+- Outcomes: `presion`, `glucemia`, `trat_hiper`, `trat_diab`. Placebo: variables de `colesterol` y `cancer`.
 - Estimador principal: `did_multiplegt_dyn`. Robustez: Callaway & Sant'Anna (`csdid`, `notyet`) sobre provincias que no revierten.
 - Tratamiento válido = `COBERTURA_REDES` de los .xls originales del INDEC x 11 provincias de entrada temprana (Redes 1), siguiendo Ferrante.
   `plan_redes` solo existe en 2013 y 2018 (ambos post-tratamiento): mide profundización, no el efecto de REDES.
-- NUNCA usar `cobertura_redes_t` (correlación ~-0.10 con la verdad de referencia).
 - Antes de cualquier TWFE de referencia: Goodman-Bacon + `twowayfeweights`.
 - Pre-trends: Rambachan-Roth + placebo de colesterol; no es una prueba binaria.
 - ~24 clusters: wild cluster bootstrap. No forzar HonestDiD si la matriz de covarianzas no es definida positiva.
