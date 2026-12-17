@@ -4,6 +4,7 @@
 - ENFR 2005, 2009, 2013, 2018 (microdatos INDEC, base usuario) en `Bases de datos/ENFR/` y `Datos_BID/`.
 - .xls "enviadas por INDEC" con COBERTURA_REDES: `Datos_BID/Enviadas_INDEC/` (2005, 2009, 2013). Solo la de 2005 se usa en el análisis (decisión 2026-12-17).
 - `plan_redes` (variable de tratamiento válida desde 2009): 2009 en `Datos_BID/enfr_2009_indec_planredes.txt`; 2013 en `ENFR/Bases plan redes/plan_redes_id_limpio`; 2018 en `ENFR/Bases plan redes/ENFR 2018 - Base para Plan Redes.txt`. Codificación 0 = no redes, 1 = R1, 2 = R2, 3 = R3 (el 4 original se recodifica a 0).
+- Etapas, localidades y efectores de REDES (insumo de `code/03_localidades_intensidad_tiempo.do`; el do-file los espera en `Datos_BID/Etapas_REDES/`): `Cuadro_resumen_etapas_de_REDES.xlsx` (hoja Resumen: fechas de ingreso por provincia y etapa; el resto de las hojas trae datos de contacto de funcionarios y no se usa ni se versiona), `localidades_Redes_ENFR_corregido.xlsx` (clasificación de localidades por etapa; hojas ENFR2013 y ENFR2018 = localidades de la muestra) y `Consolidado_Efectores_Dpto_-_Localidad.xlsx` (efectores por provincia, departamento, localidad y etapa).
 - Documentos del programa y manuales de base usuario: `Manuales de ENFR/` y `docs/referencias/`.
 - Fechas de campo: 2009 (oct–dic), 2013 (oct–dic), 2018 (24-sep a 26-nov); 2005 sin confirmar.
 
@@ -24,6 +25,9 @@
 - `biha05_02` en 2018: confirmar contra el cuestionario que es el ítem de fármacos de hipertensión (en 2009/2013 es `biha05_01`).
 - Cómo se une `cobertura_redes` 2005 con `plan_redes` de las demás olas.
 - `cobertura_redes` 2009 y 2013 ya no se incorporan a la base unificada.
+- Fechas de ingreso a REDES: el Excel no trae fecha para Formosa etapa 3 ni Tierra del Fuego etapa 1. Para Tierra del Fuego el do-file de Ferrante/`main_dofile.do` usaba 2015 (Anuario REDES 2015), y el Excel da etapa 2 en 2017-04-20.
+- Asignación a localidad: con provincia y etapa solo 22 de 209 localidades REDES (2013) y 17 de 260 (2018) tienen un único candidato. Acotar más requiere un diccionario de `agl_urb`/`etapa1` a nombre de localidad, que no está en el repo.
+- Efectores: el consolidado tiene 3.622 filas y el Resumen informa 3.925 en total; no está reconciliado.
 
 ## Cronología del programa
 Redes 1 desde 2010 (Tucumán, Chubut, Jujuy, Santiago del Estero, Formosa, Misiones, Neuquén, Río Negro; más provincias en 2011 y 2013). Redes 2 desde fines de 2014/2015. Redes 3 (préstamo 3772/OC-AR) desde mayo/junio de 2017.
