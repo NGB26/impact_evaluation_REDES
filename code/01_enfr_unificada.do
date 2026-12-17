@@ -31,21 +31,8 @@ capture mkdir "logs"
 log using "logs/01_enfr_unificada.log", replace text
 
 
-*------------------------------------------------------------------------------
-* Programa auxiliar: tipos consistentes entre olas (stata.md)
-*   - id y ponderador pueden venir como string
-*   - id va en double (hasta 14 digitos; float pierde precision)
-*------------------------------------------------------------------------------
-capture program drop _tipos
-program define _tipos
-    foreach v in id ponderador {
-        capture confirm string variable `v'
-        if !_rc destring `v', replace
-    }
-    recast double id
-    recast double ponderador
-end
-
+* En cada ola, antes de guardar: id y ponderador pueden venir como string
+* (destring no hace nada si ya son numericos) y id va en double (14 digitos).
 
 *==============================================================================
 **# ENFR 2005
@@ -134,7 +121,8 @@ replace trat_diab = 0 if ((cidi01==1 & cidi03==2) | (cidi01==1 & cidi03==1 & cid
 keep id year etapa1 provincia region pob_urb agl_urb ponderador ingreso nbi cobertura ///
      sexo edad secundario laboral mala_salud acceso presion hipertenso trat_hiper ///
      colesterol trat_col glucemia trat_diab
-_tipos
+destring id ponderador, replace
+recast double id ponderador
 save "ENFR/enfr_2005_clean", replace
 
 
@@ -211,7 +199,8 @@ replace trat_diab = 0 if ((bidi01==1 & bidi03==2) | (bidi01==1 & bidi03==1 & bid
 keep id year etapa1 provincia pob_urb agl_urb region ponderador ingreso nbi cobertura ///
      sexo edad secundario laboral mala_salud acceso presion hipertenso trat_hiper ///
      colesterol trat_col glucemia trat_diab
-_tipos
+destring id ponderador, replace
+recast double id ponderador
 save "ENFR/enfr_2009_clean", replace
 
 
@@ -292,7 +281,8 @@ gen diabetes = (trat_diab != .)
 keep id year etapa1 provincia region pob_urb agl_urb ponderador ingreso nbi cobertura ///
      sexo edad secundario laboral mala_salud acceso presion hipertenso trat_hiper ///
      colesterol trat_col glucemia diabetes trat_diab
-_tipos
+destring id ponderador, replace
+recast double id ponderador
 save "ENFR/enfr_2013_clean", replace
 
 
@@ -368,7 +358,8 @@ replace trat_diab = 0 if ((bidi01==1 & bidi03==2) | (bidi01==1 & bidi03==1 & (bi
 
 keep id year provincia region ponderador ingreso nbi cobertura sexo edad secundario ///
      laboral mala_salud presion hipertenso trat_hiper colesterol trat_col glucemia trat_diab
-_tipos
+destring id ponderador, replace
+recast double id ponderador
 save "ENFR/enfr_2018_clean", replace
 
 

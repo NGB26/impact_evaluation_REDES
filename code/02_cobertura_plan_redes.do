@@ -40,42 +40,12 @@ cd "$root"
 capture mkdir "logs"
 log using "logs/02_cobertura_plan_redes.log", replace text
 
-
-*------------------------------------------------------------------------------
-* Programas auxiliares
-*------------------------------------------------------------------------------
-* id numerico (double), igual que en 01
-capture program drop _idnum
-program define _idnum
-    capture confirm string variable id
-    if !_rc destring id, replace
-    recast double id
-end
-
-* Deja una fila por id-year en el archivo de INDEC
-capture program drop _dedup
-program define _dedup
-    args v
-    drop if missing(id)
-    * 1) Mismo id-year y mismo valor: una copia
-    duplicates drop id year `v', force
-    * 2) Lo que siga repetido tiene valores en conflicto: missing
-    duplicates tag id year, gen(_c)
-    quietly count if _c > 0
-    display as text "`v': " r(N) " obs. con id-year repetido y valores en conflicto -> missing"
-    replace `v' = . if _c > 0
-    duplicates drop id year, force
-    drop _c
-    isid id year
-end
+tempfile c2005 c2009 c2013 p2009 p2013 p2018
 
 
 *==============================================================================
 **# 1. cobertura_redes 2005, 2009 y 2013 (xls enviados por INDEC)
 *==============================================================================
-tempfile cob plan
-local primero = 1
-
 foreach y in 2005 2009 2013 {
     import excel "$root/Datos_BID/Enviadas_INDEC/ENFR_REDES_enviadaXINDEC`y'", clear firstrow
     rename *, lower
@@ -84,29 +54,28 @@ foreach y in 2005 2009 2013 {
     display as text _n "cobertura_redes `y' (crudo):"
     tab cobertura_redes, m
 
-    _idnum
+    destring id, replace
+    recast double id
     gen int year = `y'
-    _dedup cobertura_redes
+    drop if missing(id)
+
+    * Mismo id-year y mismo valor: una copia. Valores en conflicto: missing.
+    duplicates drop id year cobertura_redes, force
+    duplicates tag id year, gen(conflicto)
+    count if conflicto > 0
+    replace cobertura_redes = . if conflicto > 0
+    duplicates drop id year, force
+    drop conflicto
 
     assert inlist(cobertura_redes, 1, 2) | missing(cobertura_redes)
     gen byte cobertura_redes_src = 1
-
-    if `primero' {
-        save `cob', replace
-        local primero = 0
-    }
-    else {
-        append using `cob'
-        save `cob', replace
-    }
+    save `c`y''
 }
 
 
 *==============================================================================
 **# 2. plan_redes 2009, 2013 y 2018
 *==============================================================================
-local primero = 1
-
 foreach y in 2009 2013 2018 {
     if `y' == 2009 {
         import delimited "$root/Datos_BID/enfr_2009_indec_planredes.txt", clear
@@ -125,37 +94,41 @@ foreach y in 2009 2013 2018 {
     display as text _n "plan_redes `y' (crudo):"
     tab plan_redes, m
 
-    _idnum
+    destring id, replace
+    recast double id
     gen int year = `y'
-    _dedup plan_redes
+    drop if missing(id)
+
+    duplicates drop id year plan_redes, force
+    duplicates tag id year, gen(conflicto)
+    count if conflicto > 0
+    replace plan_redes = . if conflicto > 0
+    duplicates drop id year, force
+    drop conflicto
 
     * 4 = "no redes" en el original -> 0
     replace plan_redes = 0 if plan_redes == 4
     assert inlist(plan_redes, 0, 1, 2, 3) | missing(plan_redes)
-
-    if `primero' {
-        save `plan', replace
-        local primero = 0
-    }
-    else {
-        append using `plan'
-        save `plan', replace
-    }
+    save `p`y''
 }
 
 
 *==============================================================================
 **# 3. cobertura_redes 2018: derivada de plan_redes 2018
 *==============================================================================
-use `plan', clear
-keep if year == 2018
+use `p2018', clear
 gen byte cobertura_redes = cond(plan_redes >= 1, 1, 2) if !missing(plan_redes)
 gen byte cobertura_redes_src = 2
 keep id year cobertura_redes cobertura_redes_src
 
-append using `cob'
-isid id year
-save `cob', replace
+append using `c2005' `c2009' `c2013'
+tempfile cob
+save `cob'
+
+use `p2009', clear
+append using `p2013' `p2018'
+tempfile plan
+save `plan'
 
 
 *==============================================================================
