@@ -6,7 +6,7 @@ sobre control de hipertensión y diabetes. Extiende la evaluación de Ferrante (
 Insumo posterior: análisis económico del POFMCA / mecanismos de coordinación asistencial.
 
 ## Estructura del repo
-- `code` do-files actuales (`main_dofile.do`, `analysis2005-09-13.do` de Ferrante).
+- `code` do-files: `01_enfr_unificada.do` (base unificada), `02_cobertura_plan_redes.do` (agrega `plan_redes` y `cobertura_redes`), `main_dofile.do` (versión previa, monolítica) y `analysis2005-09-13.do` de Ferrante.
 - `docs/` plan, decisiones, notas de datos y referencias. Ver @docs/PLAN.md, @docs/DECISIONES.md, @docs/DATOS.md
 - `.claude/` reglas, skills y subagentes del proyecto.
 
@@ -15,8 +15,8 @@ Insumo posterior: análisis económico del POFMCA / mecanismos de coordinación 
 - Población: `cobertura==0` (solo cobertura pública), edad >= 40 (se varía en los análisis de sensibilidad y chequeos de robustez). 
 - Outcomes: `presion`, `glucemia`, `trat_hiper`, `trat_diab`. Placebo: variables de `colesterol` y `cancer`.
 - Estimador principal: `did_multiplegt_dyn`. Robustez: Callaway & Sant'Anna (`csdid`, `notyet`) sobre provincias que no revierten.
-- Tratamiento válido = `COBERTURA_REDES` de los .xls originales del INDEC x 11 provincias de entrada temprana (Redes 1), siguiendo Ferrante.
-  `plan_redes` solo existe en 2013 y 2018 (ambos post-tratamiento): mide profundización, no el efecto de REDES.
+- Tratamiento válido = `plan_redes` (2009, 2013, 2018). `cobertura_redes` de los .xls del INDEC se conserva solo en 2005, donde `plan_redes` no existe (excepción provisoria). Decisión del 2026-12-17: reemplaza a `COBERTURA_REDES` x 11 provincias Redes 1 de Ferrante.
+  Sin verificar: si `plan_redes` es la etapa fija de la localidad (R1/R2/R3) o el estado en cada ola; si fuera fija, no dice si la localidad ya había entrado y la fecha de entrada sale del cronograma de cada etapa (`docs/DATOS.md`). Tampoco está resuelto cómo unir 2005 con las demás olas.
 - Antes de cualquier TWFE de referencia: Goodman-Bacon + `twowayfeweights`.
 - Pre-trends: Rambachan-Roth + placebo de colesterol; no es una prueba binaria.
 - ~24 clusters: wild cluster bootstrap. No forzar HonestDiD si la matriz de covarianzas no es definida positiva.
