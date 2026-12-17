@@ -169,8 +169,8 @@ tab year cobertura_redes, m row
 display as text _n "plan_redes por ola (incluye missing):"
 tab year plan_redes, m row
 
-display as text _n "cobertura_redes x plan_redes (2013 y 2018):"
-bysort year: tab cobertura_redes plan_redes if inlist(year, 2013, 2018), m
+display as text _n "cobertura_redes x plan_redes (2009, 2013 y 2018):"
+bysort year: tab cobertura_redes plan_redes if inlist(year, 2009, 2013, 2018), m
 
 display as text _n "Provincia x cobertura_redes:"
 bysort year: tab provincia cobertura_redes, nof row
@@ -178,4 +178,6 @@ bysort year: tab provincia cobertura_redes, nof row
 compress
 save "ENFR/enfr_unificada_redes", replace
 
-log close
+tab cobertura_redes year ,m 
+tab plan_redes year ,m 
+

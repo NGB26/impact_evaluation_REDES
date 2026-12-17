@@ -27,9 +27,6 @@ set more off
 global root "C:/Users/NICOLASGA/OneDrive - Inter-American Development Bank Group/General - SCL_SPH_SPH_CAR/Productos de conocimiento/ESW Evaluación REDES/Bases de datos"
 cd "$root"
 
-capture mkdir "logs"
-log using "logs/01_enfr_unificada.log", replace text
-
 
 * En cada ola, antes de guardar: id y ponderador pueden venir como string
 * (destring no hace nada si ya son numericos) y id va en double (14 digitos).
@@ -455,4 +452,3 @@ tab year dup_idyear, m
 compress
 save "ENFR/enfr_unificada", replace
 
-log close
