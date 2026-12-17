@@ -1087,12 +1087,24 @@ duplicates report id
 
 label define province 2 "Ciudad Autónoma de Buenos Aires" 6 "Buenos Aires" 10	"Catamarca" 14 "Córdoba" 18 "Corrientes" 22"Chaco" 26 "Chubut" 30 "Entre Ríos" 34 "Formosa" 38 "Jujuy" 42 "La Pampa" 46 "La Rioja" 50 "Mendoza" 54 "Misiones" 58 "Neuquén" 62 "Río Negro" 66 "Salta" 70 "San Juan" 74 "San Luís" 78 "Santa Cruz" 82 "Santa Fe" 86 "Santiago del Estero" 90 "Tucumán" 94 "Tierra del Fuego"
 
-
 label values provincia province
-
-generate redes1=provincia==6 | provincia==22 | provincia==26 | provincia==18 | provincia==34 | provincia==38 | provincia==54 | provincia==58 | provincia==62 | provincia==86 | provincia==90
-
 save ENFR\base_enfr_unificada, replace 
+
+/*
+generate redes1=provincia==6 | provincia==22 | provincia==26 | provincia==18 | provincia==34 | provincia==38 | provincia==54 | provincia==58 | provincia==62 | provincia==86 | provincia==90
+*/ 
+import delimited "C:\Users\NICOLASGA\OneDrive - Inter-American Development Bank Group\General - SCL_SPH_SPH_CAR\Productos de conocimiento\ESW Evaluación REDES\Bases de datos\Datos_BID\enfr_2009_indec_planredes.txt", clear 
+gen year=2009 
+rename identifi id 
+rename plan_redes cobertura_redes
+duplicates report 
+duplicates tag, gen(dup)
+drop if dup==1 
+drop dup 
+
+save enfr_2009_redes.dta , replace 
+
+
 
 **# Genero nueva variable de redes por provincia 
 
@@ -1160,17 +1172,26 @@ save ENFR\base_enfr_unificada, replace
 /*Se incorporan variables a nivel de individual de pertenencia o no a una localidad que está incluida en el programa redes en el año determinado*/
 *Importo todas las encuestas con variables redes y las paso a dta
 
-foreach i in 2005 2009 2013 {
+foreach i in 2005 2013 {
    import excel "C:\Users\NICOLASGA\OneDrive - Inter-American Development Bank Group\General - SCL_SPH_SPH_CAR\Productos de conocimiento\ESW Evaluación REDES\Bases de datos\Datos_BID\Enviadas_INDEC\ENFR_REDES_enviadaXINDEC`i'", clear firstrow 
 rename *, lower 
+duplicates tag, gen(dup)
+drop if dup==1 
+drop dup 
 save ENFR\enfr_`i'_indec, replace 
 } 
 
+
 *Importo pego las variables de cobertura de redes para cada año. 
 use ENFR\base_enfr_unificada, clear 
+duplicates report id 
+duplicates tag id, gen (dup)
+drop if dup==1 
+drop dup 
+
 
 foreach i in 2005 2009 2013 { 
-merge m:m id using ENFR\enfr_`i'_indec 
+merge 1:1 id using ENFR\enfr_`i'_indec 
 drop _merge 
 rename cobertura_redes cobertura_redes_`i'
 }
@@ -1200,9 +1221,12 @@ save ENFR\enfr_unificada_cobertura, replace
 use ENFR\enfr_unificada_cobertura, clear 
 
 destring id, replace 
-merge m:1 id year using ENFR\enfr_2018_redes  
+merge 1:1 id year using ENFR\enfr_2018_redes  
 drop _merge 
-merge m:1 id  using ENFR\enfr_2013_redes  
+merge 1:1 id  using ENFR\enfr_2013_redes  
+drop _merge 
+merge 1:1 id  using ENFR\enfr_2009_redes  
+
 
 *Armo variable de plan redes 
 egen plan_redes=rowmax(plan_redes_13 plan_redes_18)
@@ -1210,6 +1234,9 @@ replace plan_redes=0 if plan_redes==4
 label define plan_redes 0"No redes" 1"R1" 2"R2" 3"R3"
 label values plan_redes plan_redes
 bys year: tab provincia plan_redes, nof row 
+
+end 
+
 
 
 **# Anlaisis de datos descriptivos básicos 
