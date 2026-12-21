@@ -6,17 +6,17 @@ sobre control de hipertensión y diabetes. Extiende la evaluación de Ferrante (
 Insumo posterior: análisis económico del POFMCA / mecanismos de coordinación asistencial.
 
 ## Estructura del repo
-- `code` do-files: `01_enfr_unificada.do` (base unificada), `02_cobertura_plan_redes.do` (agrega `plan_redes` y `cobertura_redes`), `03_localidades_intensidad_tiempo.do` (localidades candidatas, intensidad por efectores y tiempo en REDES), `main_dofile.do` (versión previa, monolítica) y `analysis2005-09-13.do` de Ferrante.
+- `code` do-files: `01_enfr_unificada.do` (base unificada), `02_cobertura_plan_redes.do` (agrega `plan_redes` y `cobertura_redes`), `03_localidades_intensidad_tiempo.do` (localidades candidatas, intensidad por efectores y tiempo en REDES), `04_tratamiento_cohortes.do` (tratamiento `d_redes`, cohorte `gvar` y muestra de análisis), `main_dofile.do` (versión previa, monolítica) y `analysis2005-09-13.do` de Ferrante.
 - `docs/` plan, decisiones, notas de datos y referencias. Ver @docs/PLAN.md, @docs/DECISIONES.md, @docs/DATOS.md
 - `.claude/` reglas, skills y subagentes del proyecto.
 
 ## Diseño econométrico (decisiones vigentes)
-- DiD con tratamiento escalonado, 24 provincias, corte transversal repetido.
+- DiD con tratamiento escalonado, 24 provincias, corte transversal repetido (unidad = persona; olas 2009, 2013 y 2018).
 - Población: `cobertura==0` (solo cobertura pública), edad >= 40 (se varía en los análisis de sensibilidad y chequeos de robustez). 
 - Outcomes: `presion`, `glucemia`, `trat_hiper`, `trat_diab`. Placebo: variables de `colesterol` y `cancer`.
-- Estimador principal: `did_multiplegt_dyn`. Robustez: Callaway & Sant'Anna (`csdid`, `notyet`) sobre provincias que no revierten.
+- Estimador principal: `did_multiplegt_dyn`. Robustez: Callaway & Sant'Anna (`csdid`, `nevertreated` y `notyet`).
 - Tratamiento válido = `plan_redes` (2009, 2013, 2018). `cobertura_redes` de los .xls del INDEC se conserva solo en 2005, donde `plan_redes` no existe (excepción provisoria). Decisión del 2026-12-17: reemplaza a `COBERTURA_REDES` x 11 provincias Redes 1 de Ferrante.
-  Sin verificar: si `plan_redes` es la etapa fija de la localidad (R1/R2/R3) o el estado en cada ola; si fuera fija, no dice si la localidad ya había entrado y la fecha de entrada sale del cronograma de cada etapa (`docs/DATOS.md`). Tampoco está resuelto cómo unir 2005 con las demás olas.
+  Decisión del 2026-12-21: `plan_redes` es la etapa fija de la localidad; unidad = persona; 2005 fuera del análisis; tratamiento `d_redes` y cohorte `gvar` en `code/04_tratamiento_cohortes.do` (ver `docs/DECISIONES.md`). Contrastado con `tab year plan_redes, row` (estructura de etapas relativamente constante entre olas dentro de cada provincia).
 - Antes de cualquier TWFE de referencia: Goodman-Bacon + `twowayfeweights`.
 - Pre-trends: Rambachan-Roth + placebo de colesterol; no es una prueba binaria.
 - ~24 clusters: wild cluster bootstrap. No forzar HonestDiD si la matriz de covarianzas no es definida positiva.

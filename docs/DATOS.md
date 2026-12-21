@@ -18,10 +18,10 @@
 - `redes_d` no sirve como `gvar` de `csdid`.
 - Marcar REDES con 2009 como equivalente a Redes 1 falla: 23/24 provincias quedan marcadas (incluye Tierra del Fuego, que entró en 2015) y 7 firmaron Redes 2 en 2014.
 - Asignación por localidad: solo ~21,5% de la muestra 2013 queda asignada unívocamente.
-- Sin provincias nunca tratadas: el grupo de comparación en `csdid` es `notyet`.
+- Controles nunca tratados: a nivel persona existen (`plan_redes == 0` dentro de cada provincia); `csdid` puede usar `nevertreated` y `notyet` (decisión 2026-12-21).
 
 ## Pendientes de verificación
-- ¿`plan_redes` es la etapa fija de la localidad o el estado al momento de cada ola? Mirar si aparecen R2/R3 en 2009 y 2013 (`tab year plan_redes, row`) y si una provincia cambia de etapa entre olas.
+- `plan_redes` es la etapa fija de la localidad (decisión 2026-12-21, de N. García Balus). Verificado con `tab year plan_redes, row`: dentro de cada provincia la estructura de etapas se mantiene relativamente constante entre olas, con diferencias leves por posibles cambios en el muestreo (comentario de N. García Balus en el PR #4).
 - `biha05_02` en 2018: confirmar contra el cuestionario que es el ítem de fármacos de hipertensión (en 2009/2013 es `biha05_01`).
 - Cómo se une `cobertura_redes` 2005 con `plan_redes` de las demás olas.
 - `cobertura_redes` 2009 y 2013 ya no se incorporan a la base unificada.
