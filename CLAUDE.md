@@ -16,7 +16,7 @@ Insumo posterior: análisis económico del POFMCA / mecanismos de coordinación 
 - Outcomes: `presion`, `glucemia`, `trat_hiper`, `trat_diab`. Placebo: variables de `colesterol` y `cancer`.
 - Estimador principal: `did_multiplegt_dyn`. Robustez: Callaway & Sant'Anna (`csdid`, `nevertreated` y `notyet`).
 - Tratamiento válido = `plan_redes` (2009, 2013, 2018). `cobertura_redes` de los .xls del INDEC se conserva solo en 2005, donde `plan_redes` no existe (excepción provisoria). Decisión del 2026-12-17: reemplaza a `COBERTURA_REDES` x 11 provincias Redes 1 de Ferrante.
-  Decisión del 2026-12-21: `plan_redes` es la etapa fija de la localidad; unidad = persona; 2005 fuera del análisis; tratamiento `d_redes` y cohorte `gvar` en `code/04_tratamiento_cohortes.do` (ver `docs/DECISIONES.md`). Sin contrastar todavía con los datos.
+  Decisión del 2026-12-21: `plan_redes` es la etapa fija de la localidad; unidad = persona; 2005 fuera del análisis; tratamiento `d_redes` y cohorte `gvar` en `code/04_tratamiento_cohortes.do` (ver `docs/DECISIONES.md`). Contrastado con `tab year plan_redes, row` (estructura de etapas relativamente constante entre olas dentro de cada provincia).
 - Antes de cualquier TWFE de referencia: Goodman-Bacon + `twowayfeweights`.
 - Pre-trends: Rambachan-Roth + placebo de colesterol; no es una prueba binaria.
 - ~24 clusters: wild cluster bootstrap. No forzar HonestDiD si la matriz de covarianzas no es definida positiva.
