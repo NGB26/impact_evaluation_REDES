@@ -1,7 +1,7 @@
 # Plan de trabajo
 Estado: completar al retomar. Marcar [x] al cerrar cada fase con su criterio.
 
-- [ ] **F1. Tratamiento**: construir COBERTURA_REDES x Redes 1 con pre-período 2005/2009. Criterio: replica el patrón de Ferrante para 2005–2013.
+- [ ] **F1. Tratamiento**: tratamiento `d_redes` y cohorte `gvar` por persona desde `plan_redes` y fechas de ingreso (2009, 2013, 2018; 2005 fuera). Criterio: `code/04_tratamiento_cohortes.do` corre sin errores y el cruce cohorte x ola es coherente con las fechas del Excel.
 - [ ] **F2. Base analítica**: unificar olas, corregir tipos, reconstruir `plan_redes` 2018. Criterio: `/chequeo-datos` sin hallazgos críticos.
 - [ ] **F3. Diagnósticos**: Goodman-Bacon y `twowayfeweights`. Criterio: `/diagnosticos-did` para cada outcome.
 - [ ] **F4. Estimación principal**: `did_multiplegt_dyn` para `presion`, `glucemia`, `trat_hiper`, `trat_diab`.
