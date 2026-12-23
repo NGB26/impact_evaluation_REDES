@@ -12,8 +12,8 @@
  Notas:
   - Si se cambia una especificacion, hay que cambiarla en los dos archivos.
   - Secciones: 1 exposicion, 2 tratamiento continuo, 3 especificaciones (reg, areg,
-    reghdfe, csdid), 4 covariables, 5 placebo, 6 2x2 por etapa, 7 csdid por etapa,
-    8 did_multiplegt_dyn. Ver docs/DECISIONES.md (2026-12-22 y 2026-12-23).
+    reghdfe, csdid), 4 covariables, 5 placebo, 6 2x2 por etapa,
+    7 did_multiplegt_dyn. Ver docs/DECISIONES.md (2026-12-22 y 2026-12-23).
   - Requiere reghdfe, csdid, esttab y did_multiplegt_dyn.
 ==============================================================================*/
 
@@ -258,30 +258,7 @@ foreach y of varlist presion glucemia trat_hiper trat_diab {
 }
 
 *==============================================================================
-* 7. csdid por etapa (agregado 2026-12-23)
-*==============================================================================
-* Cada etapa contra plan_redes == 0, por separado: evita que el efecto de una etapa se mezcle
-* con el de otra y asocia cada corrida a un rango de exposicion. Se usa preserve / keep (no if)
-* por la validacion de gvar. Se excluyen las celdas con ingreso cercano a la fecha de campo.
-* Segunda corrida de cada etapa: sin las celdas que ingresan despues de 2018 (grupo_tipo == 4).
-foreach y of varlist presion glucemia trat_hiper trat_diab {
-    foreach k in 1 2 3 {
-        display as text _n "========== csdid `y': etapa `k' contra plan_redes 0 =========="
-        preserve
-        keep if inlist(plan_redes, 0, `k') & celda_cercana != 1
-        csdid `y' [iw = ponderador], time(year) gvar(gvar) method(dripw) cluster(provincia)
-        estat simple
-        estat group
-        estat event
-        drop if grupo_tipo == 4
-        csdid `y' [iw = ponderador], time(year) gvar(gvar) method(dripw) cluster(provincia)
-        estat simple
-        restore
-    }
-}
-
-*==============================================================================
-* 8. did_multiplegt_dyn (agregado 2026-12-23)
+* 7. did_multiplegt_dyn (agregado 2026-12-23)
 *==============================================================================
 * Estimador principal del proyecto (CLAUDE.md). Unidad = celda grupo (provincia x etapa), tiempo = ola
 * (1, 2, 3; las olas no estan equiespaciadas: 4 y 5 años, asi que los efectos son "por ola").

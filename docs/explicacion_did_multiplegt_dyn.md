@@ -39,7 +39,7 @@ Consecuencias:
 - **Con `dosis_a`**: el tratamiento cambia de 0 a un valor positivo (años) y sigue subiendo en olas posteriores. El comando compara al grupo contra el escenario "sin REDES"; no impone que el efecto sea lineal en la dosis. Sin `normalized`, el efecto está en unidades del resultado (por ejemplo, mmHg) por haber recibido ese camino de dosis.
 - **`normalized`**: según la documentación, reescala el efecto para interpretarlo como el efecto de **una unidad adicional** de tratamiento (acá, un año de exposición), dividiendo por la dosis media acumulada de los grupos que entran (Sección 3.2 del paper; no leí el detalle de la fórmula). Hace falta decidir si esa lectura "por año" es sensata: la dosis casi coincide con la etapa y R3 tiene pocos meses.
 
-## 6. Qué hace el do-file (sección 8 de `05_did_larga_dosis.do`)
+## 6. Qué hace el do-file (sección 7 de `05_did_larga_dosis.do`)
 1. Descarta las celdas con ingreso a menos de 1 mes de la fecha de campo (`celda_cercana`).
 2. Colapsa a `grupo × ola` con medias ponderadas y peso de celda = suma de `ponderador`.
 3. Corre `did_multiplegt_dyn y grupo ola d_redes, effects(2) placebo(1) cluster(provincia) weight(w)` y lo mismo con `dosis_a` y `normalized`.
