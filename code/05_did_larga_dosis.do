@@ -136,3 +136,75 @@ foreach y of varlist presion glucemia trat_hiper trat_diab {
     estat simple
     restore
 }
+
+*==============================================================================
+* 4. Robustez con covariables predeterminadas (agregado 2026-12-23)
+*==============================================================================
+* Covariables: sexo, edad, secundario, nbi (predeterminadas). No se incluyen laboral,
+* mala_salud, ingreso ni cobertura: pueden ser resultado de REDES (malos controles).
+* Se controla por composicion del corte transversal repetido; los efectos fijos de celda
+* no la absorben. Todas las columnas usan la misma muestra (mcov == 1), con y sin
+* covariables, para que la diferencia no venga de un N distinto.
+gen byte sexo2 = (sexo == 2) if !missing(sexo)     // 2 = mujer (codificacion INDEC; verificar)
+gen byte mcov  = !missing(sexo2, edad, secundario, nbi)
+count if m2x2 == 1 & mcov == 0
+display as text "Observaciones de m2x2 sin alguna covariable: " r(N)
+
+foreach y of varlist presion glucemia trat_hiper trat_diab {
+
+    display as text _n "==================== robustez con covariables: `y' ===================="
+    eststo clear
+
+    eststo c_hdfe0:  reghdfe `y' dosis_a [pw = ponderador] if m2x2 & mcov, absorb(grupo year) vce(cluster provincia)
+    eststo c_hdfe1:  reghdfe `y' dosis_a sexo2 edad secundario nbi [pw = ponderador] if m2x2 & mcov, absorb(grupo year) vce(cluster provincia)
+    eststo c_hdfep0: reghdfe `y' dosis_a [pw = ponderador] if m2x2c & mcov, absorb(grupo provincia#year) vce(cluster provincia)
+    eststo c_hdfep1: reghdfe `y' dosis_a sexo2 edad secundario nbi [pw = ponderador] if m2x2c & mcov, absorb(grupo provincia#year) vce(cluster provincia)
+    eststo c_bin0:   reghdfe `y' tr_r1 tr_r2 tr_r3 [pw = ponderador] if m2x2c & mcov, absorb(grupo provincia#year) vce(cluster provincia)
+    eststo c_bin1:   reghdfe `y' tr_r1 tr_r2 tr_r3 sexo2 edad secundario nbi [pw = ponderador] if m2x2c & mcov, absorb(grupo provincia#year) vce(cluster provincia)
+
+    esttab c_hdfe0 c_hdfe1 c_hdfep0 c_hdfep1 c_bin0 c_bin1 using "ENFR/resultados_robustez_`y'.csv", ///
+        keep(dosis_a tr_r1 tr_r2 tr_r3 sexo2 edad secundario nbi) ///
+        b(4) se(4) star(* 0.10 ** 0.05 *** 0.01) stats(N) replace csv
+
+    * csdid con covariables (version condicional; dripw si aporta ajuste)
+    preserve
+    keep if mcov == 1
+    csdid `y' [iw = ponderador], time(year) gvar(gvar) method(dripw) cluster(provincia)
+    estat simple
+    csdid `y' sexo2 edad secundario nbi [iw = ponderador], time(year) gvar(gvar) method(dripw) cluster(provincia)
+    estat simple
+    estat group
+    restore
+}
+
+*==============================================================================
+* 5. Placebo de outcome: colesterol, tratamiento de colesterol e ingreso (agregado 2026-12-23)
+*==============================================================================
+* Resultados que REDES no deberia mover (o no tanto como presion, glucemia y su tratamiento).
+* Las mismas especificaciones que en la seccion 3, para comparar. Un efecto significativo
+* aca es una senal de tendencias distintas o de composicion, no de efecto del programa.
+* Cautelas: colesterol y trat_col son de riesgo cardiovascular, cercanos al objetivo del programa
+* (el placebo es debil si REDES mejora el control cardiovascular en general); trat_col solo esta
+* definido para quienes se midieron colesterol; ingreso es ordinal (1 a 3) con cortes nominales
+* que cambian por ola (el efecto fijo de ola los absorbe).
+* El placebo con cancer queda pendiente: la variable todavia no existe en 01.
+foreach y of varlist colesterol trat_col ingreso {
+
+    display as text _n "==================== placebo: `y' ===================="
+    eststo clear
+
+    eststo p_hdfe:  reghdfe `y' dosis_a [pw = ponderador] if m2x2, absorb(grupo year) vce(cluster provincia)
+    eststo p_hdfec: reghdfe `y' dosis_a [pw = ponderador] if m2x2c, absorb(grupo year) vce(cluster provincia)
+    eststo p_hdfep: reghdfe `y' dosis_a [pw = ponderador] if m2x2c, absorb(grupo provincia#year) vce(cluster provincia)
+    eststo p_bin:   reghdfe `y' tr_r1 tr_r2 tr_r3 [pw = ponderador] if m2x2c, absorb(grupo provincia#year) vce(cluster provincia)
+    eststo p_bin4:  reghdfe `y' tr_r1 tr_r2 tr_r3 [pw = ponderador] if m2x2c & grupo_tipo != 4, absorb(grupo provincia#year) vce(cluster provincia)
+
+    esttab p_hdfe p_hdfec p_hdfep p_bin p_bin4 using "ENFR/resultados_placebo_`y'.csv", ///
+        keep(dosis_a tr_r1 tr_r2 tr_r3) ///
+        b(4) se(4) star(* 0.10 ** 0.05 *** 0.01) stats(N) replace csv
+
+    csdid `y' [iw = ponderador], time(year) gvar(gvar) method(dripw) cluster(provincia)
+    estat simple
+    estat group
+    estat event
+}
