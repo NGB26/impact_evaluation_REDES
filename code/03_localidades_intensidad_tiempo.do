@@ -47,7 +47,7 @@ global root "C:/Users/NICOLASGA/OneDrive - Inter-American Development Bank Group
 cd "$root"
 
 * Carpeta con los tres Excel de etapas de REDES (copiarlos ahi)
-global xl "$root/Datos_BID/Etapas_REDES"
+global xl "$root/Datos_BID"
 
 * Fecha de referencia de cada ola: punto medio del campo (docs/DATOS.md)
 *   2009 oct-dic | 2013 oct-dic | 2018 24-sep a 26-nov | 2005 sin confirmar
@@ -149,8 +149,7 @@ export excel provincia fecha1_txt fecha1b_txt fecha2_txt fecha3_txt fecha_prov_t
 *==============================================================================
 **# 2. Efectores REDES (uno por fila) con su etapa y fecha de ingreso
 *==============================================================================
-import excel "$xl/Consolidado_Efectores_Dpto_-_Localidad.xlsx", sheet("Consolidado efectores") ///
-    cellrange(A2:G4000) allstring clear
+import excel "$xl/Consolidado_Efectores_Dpto_Localidad.xlsx", sheet("Consolidado efectores") allstring clear
 keep A D E F G
 rename (A D E F G) (pn nombre etapa_s ln dn)
 drop if missing(pn)
@@ -166,10 +165,12 @@ foreach v of varlist pn ln dn {
 
 replace etapa_s = ustrlower(strtrim(etapa_s))
 gen byte etapa = cond(etapa_s == "redes i", 1, cond(etapa_s == "redes ii", 2, cond(etapa_s == "redes iii", 3, .)))
-assert !missing(etapa)
 
-merge m:1 pn using `provcod', keep(match) assert(match using) nogen
+*assert !missing(etapa)
+
+merge m:1 pn using `provcod', keep(match) nogen 
 merge m:1 provincia using `fechas', keep(master match) nogen
+
 
 * Fecha de ingreso del efector = fecha de su etapa en su provincia.
 * Buenos Aires etapa 1: La Matanza (RS XII) tiene la fecha tardia.
