@@ -226,7 +226,9 @@ foreach y of varlist colesterol trat_col ingreso mamografia papanicolaou {
 *  - 2013-2018: la etapa 2 entra; la etapa 1 ya estaba tratada. 2 vs 0 es el efecto de entrar;
 *    1 vs 0 es el efecto de mas exposicion (no de entrar); 1 vs 2 compara un grupo ya tratado
 *    con uno que entra (el control esta tratado: no es un contraste limpio).
-* Se excluyen las observaciones con fecha de ingreso ambigua (fecha_ambigua == 1).
+* Se excluyen las celdas con ingreso a menos de 1 mes de la fecha de campo (celda_cercana == 1, de 04):
+* La Pampa y Santa Fe en 2013, Salta en 2018. (Correccion: la primera version usaba fecha_ambigua,
+* que solo marca desacuerdo entre localidades candidatas y es missing en 2009.)
 * Dos versiones: celda + ola (entre provincias) y celda + provincia x ola (dentro de la provincia).
 foreach y of varlist presion glucemia trat_hiper trat_diab {
 
@@ -244,8 +246,8 @@ foreach y of varlist presion glucemia trat_hiper trat_diab {
             local b `2'
             capture drop _x
             gen byte _x = (plan_redes == `a' & year == `t1')
-            eststo e`t1'_`a'`b'_c: reghdfe `y' _x [pw = ponderador] if inlist(plan_redes, `a', `b') & inlist(year, `t0', `t1') & fecha_ambigua != 1, absorb(grupo year) vce(cluster provincia)
-            eststo e`t1'_`a'`b'_p: reghdfe `y' _x [pw = ponderador] if inlist(plan_redes, `a', `b') & inlist(year, `t0', `t1') & fecha_ambigua != 1, absorb(grupo provincia#year) vce(cluster provincia)
+            eststo e`t1'_`a'`b'_c: reghdfe `y' _x [pw = ponderador] if inlist(plan_redes, `a', `b') & inlist(year, `t0', `t1') & celda_cercana != 1, absorb(grupo year) vce(cluster provincia)
+            eststo e`t1'_`a'`b'_p: reghdfe `y' _x [pw = ponderador] if inlist(plan_redes, `a', `b') & inlist(year, `t0', `t1') & celda_cercana != 1, absorb(grupo provincia#year) vce(cluster provincia)
         }
     }
     drop _x
@@ -255,4 +257,56 @@ foreach y of varlist presion glucemia trat_hiper trat_diab {
         keep(_x) b(4) se(4) star(* 0.10 ** 0.05 *** 0.01) stats(N) replace csv
     esttab e2018_12_c e2018_10_c e2018_20_c e2018_12_p e2018_10_p e2018_20_p using "ENFR/resultados_2x2_1318_`y'.csv", ///
         keep(_x) b(4) se(4) star(* 0.10 ** 0.05 *** 0.01) stats(N) replace csv
+}
+
+*==============================================================================
+* 7. csdid por etapa (agregado 2026-12-23)
+*==============================================================================
+* Cada etapa contra plan_redes == 0, por separado: evita que el efecto de una etapa se mezcle
+* con el de otra y asocia cada corrida a un rango de exposicion. Se usa preserve / keep (no if)
+* por la validacion de gvar. Se excluyen las celdas con ingreso cercano a la fecha de campo.
+* Segunda corrida de cada etapa: sin las celdas que ingresan despues de 2018 (grupo_tipo == 4).
+foreach y of varlist presion glucemia trat_hiper trat_diab {
+    foreach k in 1 2 3 {
+        display as text _n "========== csdid `y': etapa `k' contra plan_redes 0 =========="
+        preserve
+        keep if inlist(plan_redes, 0, `k') & celda_cercana != 1
+        csdid `y' [iw = ponderador], time(year) gvar(gvar) method(dripw) cluster(provincia)
+        estat simple
+        estat group
+        estat event
+        drop if grupo_tipo == 4
+        csdid `y' [iw = ponderador], time(year) gvar(gvar) method(dripw) cluster(provincia)
+        estat simple
+        restore
+    }
+}
+
+*==============================================================================
+* 8. did_multiplegt_dyn (agregado 2026-12-23)
+*==============================================================================
+* Estimador principal del proyecto (CLAUDE.md). Unidad = celda grupo (provincia x etapa), tiempo = ola
+* (1, 2, 3; las olas no estan equiespaciadas: 4 y 5 años, asi que los efectos son "por ola").
+* Se colapsa a grupo x ola con medias ponderadas (ponderador) y el peso de la celda es la suma del
+* ponderador. Todas las celdas parten de tratamiento 0 en 2009, asi que el tratamiento de base es comun.
+* (a) binario d_redes; (b) dosis continua dosis_a con 'normalized' (efecto por año de exposicion).
+* Los controles son las celdas cuyo tratamiento no cambia (plan_redes == 0 y grupo_tipo == 4).
+capture which did_multiplegt_dyn
+if _rc {
+    display as error "Falta did_multiplegt_dyn (ssc install did_multiplegt_dyn)"
+    exit 199
+}
+
+foreach y of varlist presion glucemia trat_hiper trat_diab {
+    display as text _n "==================== did_multiplegt_dyn: `y' ===================="
+    preserve
+    drop if celda_cercana == 1
+    collapse (mean) `y' d_redes dosis_a (rawsum) w = ponderador [pw = ponderador], by(grupo provincia ola)
+
+    * (a) tratamiento binario
+    did_multiplegt_dyn `y' grupo ola d_redes, effects(2) placebo(1) cluster(provincia) weight(w) graph_off
+
+    * (b) dosis continua: efecto por año de exposicion
+    did_multiplegt_dyn `y' grupo ola dosis_a, effects(2) placebo(1) normalized cluster(provincia) weight(w) graph_off
+    restore
 }

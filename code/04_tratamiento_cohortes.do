@@ -111,6 +111,15 @@ restore
 gen byte muestra  = (cobertura == 0 & edad >= 40) if !missing(cobertura, edad)
 gen byte d_valida = !missing(d_redes, gvar, ponderador)
 gen byte analisis = (muestra == 1 & d_valida == 1)
+
+* Celdas cuya fecha de ingreso cae a menos de 1 mes de la fecha de campo de alguna ola
+* (por ejemplo La Pampa R1 2013, Santa Fe R1 2013, Salta R3 2018): d_redes depende de
+* donde se fije el punto medio del campo. La bandera es de celda (igual en todas las olas).
+egen byte celda_cercana = max(abs(meses_en_redes) < 1), by(grupo)
+replace celda_cercana = 0 if missing(celda_cercana)
+label variable celda_cercana "Celda con ingreso a menos de 1 mes de la fecha de campo de alguna ola"
+display as text _n "Celdas con ingreso cercano a la fecha de campo (muestra de analisis):"
+tab provincia plan_redes if celda_cercana == 1 & analisis == 1, m
 label variable muestra  "Poblacion base: cobertura == 0 y edad >= 40"
 label variable d_valida "Tiene tratamiento, cohorte y ponderador"
 label variable analisis "En la muestra de analisis"
