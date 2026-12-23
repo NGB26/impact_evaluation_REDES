@@ -47,7 +47,6 @@ if _rc {
     display as error "Falta esttab (ssc install estout)"
     exit 199
 }
-}
 
 use "ENFR/enfr_analitica", clear
 keep if analisis == 1
