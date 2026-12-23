@@ -140,13 +140,13 @@ foreach y of varlist presion glucemia trat_hiper trat_diab {
 *==============================================================================
 * 4. Robustez con covariables predeterminadas (agregado 2026-12-23)
 *==============================================================================
-* Covariables: sexo, edad, secundario, nbi (predeterminadas). No se incluyen laboral,
+* Covariables: sexo, edad, secundario (predeterminadas). nbi no se usa: es missing en 2013 y 2018. No se incluyen laboral,
 * mala_salud, ingreso ni cobertura: pueden ser resultado de REDES (malos controles).
 * Se controla por composicion del corte transversal repetido; los efectos fijos de celda
 * no la absorben. Todas las columnas usan la misma muestra (mcov == 1), con y sin
 * covariables, para que la diferencia no venga de un N distinto.
-gen byte sexo2 = (sexo == 2) if !missing(sexo)     // 2 = mujer (codificacion INDEC; verificar)
-gen byte mcov  = !missing(sexo2, edad, secundario, nbi)
+gen byte sexo2 = (sexo == 2) if !missing(sexo)     // 2 = mujer (libros de codigos 2013 y 2018)
+gen byte mcov  = !missing(sexo2, edad, secundario)
 count if m2x2 == 1 & mcov == 0
 display as text "Observaciones de m2x2 sin alguna covariable: " r(N)
 
@@ -156,14 +156,14 @@ foreach y of varlist presion glucemia trat_hiper trat_diab {
     eststo clear
 
     eststo c_hdfe0:  reghdfe `y' dosis_a [pw = ponderador] if m2x2 & mcov, absorb(grupo year) vce(cluster provincia)
-    eststo c_hdfe1:  reghdfe `y' dosis_a sexo2 edad secundario nbi [pw = ponderador] if m2x2 & mcov, absorb(grupo year) vce(cluster provincia)
+    eststo c_hdfe1:  reghdfe `y' dosis_a sexo2 edad secundario [pw = ponderador] if m2x2 & mcov, absorb(grupo year) vce(cluster provincia)
     eststo c_hdfep0: reghdfe `y' dosis_a [pw = ponderador] if m2x2c & mcov, absorb(grupo provincia#year) vce(cluster provincia)
-    eststo c_hdfep1: reghdfe `y' dosis_a sexo2 edad secundario nbi [pw = ponderador] if m2x2c & mcov, absorb(grupo provincia#year) vce(cluster provincia)
+    eststo c_hdfep1: reghdfe `y' dosis_a sexo2 edad secundario [pw = ponderador] if m2x2c & mcov, absorb(grupo provincia#year) vce(cluster provincia)
     eststo c_bin0:   reghdfe `y' tr_r1 tr_r2 tr_r3 [pw = ponderador] if m2x2c & mcov, absorb(grupo provincia#year) vce(cluster provincia)
-    eststo c_bin1:   reghdfe `y' tr_r1 tr_r2 tr_r3 sexo2 edad secundario nbi [pw = ponderador] if m2x2c & mcov, absorb(grupo provincia#year) vce(cluster provincia)
+    eststo c_bin1:   reghdfe `y' tr_r1 tr_r2 tr_r3 sexo2 edad secundario [pw = ponderador] if m2x2c & mcov, absorb(grupo provincia#year) vce(cluster provincia)
 
     esttab c_hdfe0 c_hdfe1 c_hdfep0 c_hdfep1 c_bin0 c_bin1 using "ENFR/resultados_robustez_`y'.csv", ///
-        keep(dosis_a tr_r1 tr_r2 tr_r3 sexo2 edad secundario nbi) ///
+        keep(dosis_a tr_r1 tr_r2 tr_r3 sexo2 edad secundario) ///
         b(4) se(4) star(* 0.10 ** 0.05 *** 0.01) stats(N) replace csv
 
     * csdid con covariables (version condicional; dripw si aporta ajuste)
@@ -171,7 +171,7 @@ foreach y of varlist presion glucemia trat_hiper trat_diab {
     keep if mcov == 1
     csdid `y' [iw = ponderador], time(year) gvar(gvar) method(dripw) cluster(provincia)
     estat simple
-    csdid `y' sexo2 edad secundario nbi [iw = ponderador], time(year) gvar(gvar) method(dripw) cluster(provincia)
+    csdid `y' sexo2 edad secundario [iw = ponderador], time(year) gvar(gvar) method(dripw) cluster(provincia)
     estat simple
     estat group
     restore
@@ -180,15 +180,18 @@ foreach y of varlist presion glucemia trat_hiper trat_diab {
 *==============================================================================
 * 5. Placebo de outcome: colesterol, tratamiento de colesterol e ingreso (agregado 2026-12-23)
 *==============================================================================
-* Resultados que REDES no deberia mover (o no tanto como presion, glucemia y su tratamiento).
+* Resultados que REDES no deberia mover (o no tanto como presion, glucemia y su tratamiento):
+* colesterol, tratamiento de colesterol, ingreso y rastreo de cancer (mamografia y Papanicolaou).
 * Las mismas especificaciones que en la seccion 3, para comparar. Un efecto significativo
 * aca es una senal de tendencias distintas o de composicion, no de efecto del programa.
 * Cautelas: colesterol y trat_col son de riesgo cardiovascular, cercanos al objetivo del programa
 * (el placebo es debil si REDES mejora el control cardiovascular en general); trat_col solo esta
 * definido para quienes se midieron colesterol; ingreso es ordinal (1 a 3) con cortes nominales
 * que cambian por ola (el efecto fijo de ola los absorbe).
-* El placebo con cancer queda pendiente: la variable todavia no existe en 01.
-foreach y of varlist colesterol trat_col ingreso {
+* Cancer = practicas preventivas (mamografia en mujeres 40+ y Papanicolaou en mujeres), no incidencia;
+* REDES fortalece la atencion primaria y podria moverlas, asi que es un placebo debil.
+* El rastreo de colon no se relevo en 2009: no entra en 2009-2018.
+foreach y of varlist colesterol trat_col ingreso mamografia papanicolaou {
 
     display as text _n "==================== placebo: `y' ===================="
     eststo clear
@@ -207,4 +210,49 @@ foreach y of varlist colesterol trat_col ingreso {
     estat simple
     estat group
     estat event
+}
+
+*==============================================================================
+* 6. 2x2 por etapa: 2009-2013 y 2013-2018 (agregado 2026-12-23)
+*==============================================================================
+* Para cada ventana (t0, t1) y cada par de grupos (a, b) se estima el DiD 2x2
+*     y = efecto de celda + efecto de ola + b * 1(plan_redes == a & year == t1)
+* con solo los dos grupos y las dos olas: b = (cambio de a) - (cambio de b).
+* Pares: etapa 1 vs etapa 2, etapa 1 vs no REDES (plan_redes 0), etapa 2 vs no REDES.
+* Segun las fechas del Excel (lectura, sin ejecutar):
+*  - 2009-2013: la etapa 1 ya ingreso (salvo La Pampa y Santa Fe, ambiguas por la fecha de campo);
+*    la etapa 2 todavia no. 1 vs 2 y 1 vs 0 son efecto de entrar; 2 vs 0 es un contraste entre
+*    grupos sin tratar en 2013 (chequeo de tendencias previas de la etapa 2, no un efecto).
+*  - 2013-2018: la etapa 2 entra; la etapa 1 ya estaba tratada. 2 vs 0 es el efecto de entrar;
+*    1 vs 0 es el efecto de mas exposicion (no de entrar); 1 vs 2 compara un grupo ya tratado
+*    con uno que entra (el control esta tratado: no es un contraste limpio).
+* Se excluyen las observaciones con fecha de ingreso ambigua (fecha_ambigua == 1).
+* Dos versiones: celda + ola (entre provincias) y celda + provincia x ola (dentro de la provincia).
+foreach y of varlist presion glucemia trat_hiper trat_diab {
+
+    display as text _n "==================== 2x2 por etapa: `y' ===================="
+    eststo clear
+
+    foreach w in "2009 2013" "2013 2018" {
+        tokenize `w'
+        foreach par in "1 2" "1 0" "2 0" {
+            tokenize `w'
+            local t0 `1'
+            local t1 `2'
+            tokenize `par'
+            local a `1'
+            local b `2'
+            capture drop _x
+            gen byte _x = (plan_redes == `a' & year == `t1')
+            eststo e`t1'_`a'`b'_c: reghdfe `y' _x [pw = ponderador] if inlist(plan_redes, `a', `b') & inlist(year, `t0', `t1') & fecha_ambigua != 1, absorb(grupo year) vce(cluster provincia)
+            eststo e`t1'_`a'`b'_p: reghdfe `y' _x [pw = ponderador] if inlist(plan_redes, `a', `b') & inlist(year, `t0', `t1') & fecha_ambigua != 1, absorb(grupo provincia#year) vce(cluster provincia)
+        }
+    }
+    drop _x
+
+    * columnas: 2009-2013 (1 vs 2, 1 vs 0, 2 vs 0) y 2013-2018 (idem), celda + ola y provincia x ola
+    esttab e2013_12_c e2013_10_c e2013_20_c e2013_12_p e2013_10_p e2013_20_p using "ENFR/resultados_2x2_0913_`y'.csv", ///
+        keep(_x) b(4) se(4) star(* 0.10 ** 0.05 *** 0.01) stats(N) replace csv
+    esttab e2018_12_c e2018_10_c e2018_20_c e2018_12_p e2018_10_p e2018_20_p using "ENFR/resultados_2x2_1318_`y'.csv", ///
+        keep(_x) b(4) se(4) star(* 0.10 ** 0.05 *** 0.01) stats(N) replace csv
 }
