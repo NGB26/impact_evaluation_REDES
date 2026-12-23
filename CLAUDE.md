@@ -6,7 +6,7 @@ sobre control de hipertensión y diabetes. Extiende la evaluación de Ferrante (
 Insumo posterior: análisis económico del POFMCA / mecanismos de coordinación asistencial.
 
 ## Estructura del repo
-- `code` do-files: `01_enfr_unificada.do` (base unificada), `02_cobertura_plan_redes.do` (agrega `plan_redes` y `cobertura_redes`), `03_localidades_intensidad_tiempo.do` (localidades candidatas, intensidad por efectores y tiempo en REDES), `04_tratamiento_cohortes.do` (tratamiento `d_redes`, cohorte `gvar` y muestra de análisis), `main_dofile.do` (versión previa, monolítica) y `analysis2005-09-13.do` de Ferrante.
+- `code` do-files: `01_enfr_unificada.do` (base unificada), `02_cobertura_plan_redes.do` (agrega `plan_redes` y `cobertura_redes`), `03_localidades_intensidad_tiempo.do` (localidades candidatas, intensidad por efectores y tiempo en REDES), `04_tratamiento_cohortes.do` (tratamiento `d_redes`, cohorte `gvar` y muestra de análisis), `05_did_larga_dosis.do` (exposición por celda provincia x etapa, tratamiento continuo y especificaciones con `reg`, `areg`, `reghdfe` y `csdid`), `06_did_larga_dosis_loops.do` (las mismas especificaciones del 05 con loops, para correr rápido; si se cambia una, cambiar ambas), `main_dofile.do` (versión previa, monolítica) y `analysis2005-09-13.do` de Ferrante.
 - `docs/` plan, decisiones, notas de datos y referencias. Ver @docs/PLAN.md, @docs/DECISIONES.md, @docs/DATOS.md
 - `.claude/` reglas, skills y subagentes del proyecto.
 
