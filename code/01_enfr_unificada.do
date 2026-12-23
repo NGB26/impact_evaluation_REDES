@@ -115,9 +115,21 @@ gen trat_diab = .
 replace trat_diab = 1 if ((cidi01==1 & cidi03==1 & cidi04==1) | (cidi01==1 & cidi03==1 & cidi04==3))
 replace trat_diab = 0 if ((cidi01==1 & cidi03==2) | (cidi01==1 & cidi03==1 & cidi04==2))
 
+
+* Practicas preventivas de cancer (rastreo); no son diagnostico de cancer.
+* Mamografia en los ultimos 2 años (mujeres de 40 años o mas) y Papanicolaou en los ultimos
+* 2 años (mujeres); libros de codigos INDEC. Ns/nc queda en missing.
+gen mamografia = .
+replace mamografia = 1 if sexo == 2 & edad >= 40 & cipp01 == 1 & inlist(cipp02, 1, 2)
+replace mamografia = 0 if sexo == 2 & edad >= 40 & (cipp01 == 2 | (cipp01 == 1 & cipp02 == 3))
+gen papanicolaou = .
+replace papanicolaou = 1 if sexo == 2 & cipp03 == 1 & inlist(cipp04, 1, 2)
+replace papanicolaou = 0 if sexo == 2 & (cipp03 == 2 | (cipp03 == 1 & cipp04 == 3))
+gen colon_rastreo = .   // no se relevo en esta ola
+
 keep id year etapa1 provincia region pob_urb agl_urb ponderador ingreso nbi cobertura ///
      sexo edad secundario laboral mala_salud acceso presion hipertenso trat_hiper ///
-     colesterol trat_col glucemia trat_diab
+     colesterol trat_col glucemia trat_diab mamografia papanicolaou colon_rastreo
 destring id ponderador, replace
 recast double id ponderador
 save "ENFR/enfr_2005_clean", replace
@@ -193,9 +205,21 @@ gen trat_diab = .
 replace trat_diab = 1 if (bidi01==1 & bidi03==1 & bidi04_01==1)
 replace trat_diab = 0 if ((bidi01==1 & bidi03==2) | (bidi01==1 & bidi03==1 & bidi04_01==2))
 
+
+* Practicas preventivas de cancer (rastreo); no son diagnostico de cancer.
+* Mamografia en los ultimos 2 años (mujeres de 40 años o mas) y Papanicolaou en los ultimos
+* 2 años (mujeres); libros de codigos INDEC. Ns/nc queda en missing.
+gen mamografia = .
+replace mamografia = 1 if sexo == 2 & edad >= 40 & bipp01 == 1 & inlist(bipp02, 1, 2)
+replace mamografia = 0 if sexo == 2 & edad >= 40 & (bipp01 == 2 | (bipp01 == 1 & inlist(bipp02, 3, 4)))
+gen papanicolaou = .
+replace papanicolaou = 1 if sexo == 2 & bipp03 == 1 & inlist(bipp04, 1, 2)
+replace papanicolaou = 0 if sexo == 2 & (bipp03 == 2 | (bipp03 == 1 & inlist(bipp04, 3, 4)))
+gen colon_rastreo = .   // no se relevo en esta ola
+
 keep id year etapa1 provincia pob_urb agl_urb region ponderador ingreso nbi cobertura ///
      sexo edad secundario laboral mala_salud acceso presion hipertenso trat_hiper ///
-     colesterol trat_col glucemia trat_diab
+     colesterol trat_col glucemia trat_diab mamografia papanicolaou colon_rastreo
 destring id ponderador, replace
 recast double id ponderador
 save "ENFR/enfr_2009_clean", replace
@@ -275,9 +299,24 @@ replace trat_diab = 0 if ((bidi01==1 & bidi03==2) | (bidi01==1 & bidi03==1 & bid
 * Solo existe en 2013 (igual que en main_dofile.do)
 gen diabetes = (trat_diab != .)
 
+
+* Practicas preventivas de cancer (rastreo); no son diagnostico de cancer.
+* Mamografia en los ultimos 2 años (mujeres de 40 años o mas) y Papanicolaou en los ultimos
+* 2 años (mujeres); libros de codigos INDEC. Ns/nc queda en missing.
+gen mamografia = .
+replace mamografia = 1 if sexo == 2 & edad >= 40 & bipp01 == 1 & inlist(bipp02, 1, 2)
+replace mamografia = 0 if sexo == 2 & edad >= 40 & (bipp01 == 2 | (bipp01 == 1 & inlist(bipp02, 3, 4)))
+gen papanicolaou = .
+replace papanicolaou = 1 if sexo == 2 & bipp03 == 1 & inlist(bipp04, 1, 2)
+replace papanicolaou = 0 if sexo == 2 & (bipp03 == 2 | (bipp03 == 1 & inlist(bipp04, 3, 4)))
+* Estudio de rastreo de cancer de colon alguna vez (50 años o mas; solo 2013 y 2018)
+gen colon_rastreo = .
+replace colon_rastreo = 1 if edad >= 50 & (bicc01_01 == 1 | bicc01_02 == 1 | bicc01_03 == 1)
+replace colon_rastreo = 0 if edad >= 50 & bicc01_01 == 2 & bicc01_02 == 2 & bicc01_03 == 2
+
 keep id year etapa1 provincia region pob_urb agl_urb ponderador ingreso nbi cobertura ///
      sexo edad secundario laboral mala_salud acceso presion hipertenso trat_hiper ///
-     colesterol trat_col glucemia diabetes trat_diab
+     colesterol trat_col glucemia diabetes trat_diab mamografia papanicolaou colon_rastreo
 destring id ponderador, replace
 recast double id ponderador
 save "ENFR/enfr_2013_clean", replace
@@ -353,8 +392,23 @@ gen trat_diab = .
 replace trat_diab = 1 if (bidi01==1 & bidi03==1 & (bidi04_01==1 | bidi04_03==1))
 replace trat_diab = 0 if ((bidi01==1 & bidi03==2) | (bidi01==1 & bidi03==1 & (bidi04_01==2 | bidi04_03==2)))
 
+
+* Practicas preventivas de cancer (rastreo); no son diagnostico de cancer.
+* Mamografia en los ultimos 2 años (mujeres de 40 años o mas) y Papanicolaou en los ultimos
+* 2 años (mujeres); libros de codigos INDEC. Ns/nc queda en missing.
+gen mamografia = .
+replace mamografia = 1 if sexo == 2 & edad >= 40 & bipp01 == 1 & inlist(bipp02, 1, 2)
+replace mamografia = 0 if sexo == 2 & edad >= 40 & (bipp01 == 2 | (bipp01 == 1 & inlist(bipp02, 3, 4)))
+gen papanicolaou = .
+replace papanicolaou = 1 if sexo == 2 & bipp03 == 1 & inlist(bipp04, 1, 2)
+replace papanicolaou = 0 if sexo == 2 & (bipp03 == 2 | (bipp03 == 1 & inlist(bipp04, 3, 4)))
+* Estudio de rastreo de cancer de colon alguna vez (50 años o mas; solo 2013 y 2018)
+gen colon_rastreo = .
+replace colon_rastreo = 1 if edad >= 50 & (bicc01_01 == 1 | bicc01_02 == 1 | bicc01_03 == 1)
+replace colon_rastreo = 0 if edad >= 50 & bicc01_01 == 2 & bicc01_02 == 2 & bicc01_03 == 2
+
 keep id year provincia region ponderador ingreso nbi cobertura sexo edad secundario ///
-     laboral mala_salud presion hipertenso trat_hiper colesterol trat_col glucemia trat_diab
+     laboral mala_salud presion hipertenso trat_hiper colesterol trat_col glucemia trat_diab mamografia papanicolaou colon_rastreo
 destring id ponderador, replace
 recast double id ponderador
 save "ENFR/enfr_2018_clean", replace
@@ -418,6 +472,9 @@ label variable colesterol   "Se midió el colesterol en el último año"
 label variable trat_col     "Tratamiento de colesterol con fármacos"
 label variable glucemia     "Medición de glucemia"
 label variable trat_diab    "Tratamiento de diabetes con fármacos"
+label variable mamografia   "Mamografía en los últimos 2 años (mujeres 40+; práctica preventiva)"
+label variable papanicolaou "Papanicolaou en los últimos 2 años (mujeres; práctica preventiva)"
+label variable colon_rastreo "Estudio de rastreo de cáncer de colon alguna vez (50+; solo 2013 y 2018)"
 label variable diabetes     "Tiene dato de tratamiento de diabetes (solo 2013)"
 
 *--- Provincia en todas las olas ---------------------------------------------
