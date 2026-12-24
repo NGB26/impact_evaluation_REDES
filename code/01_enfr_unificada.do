@@ -205,6 +205,18 @@ gen trat_diab = .
 replace trat_diab = 1 if (bidi01==1 & bidi03==1 & bidi04_01==1)
 replace trat_diab = 0 if ((bidi01==1 & bidi03==2) | (bidi01==1 & bidi03==1 & bidi04_01==2))
 
+* Outcomes sin seleccion por diagnostico (2026-12-24). hta_dx = tiene diagnostico de
+* hipertension (mas de una vez); quien nunca se tomo la presion cuenta como 0. Los _inc
+* ponen 0 a quien no tiene diagnostico, para tener el tratamiento sobre toda la poblacion.
+gen byte hta_dx = (biha03 == 2) if inlist(biha03, 1, 2, 3)
+replace hta_dx = 0 if biha01 == 2
+gen byte trat_hiper_inc = trat_hiper
+replace trat_hiper_inc = 0 if inlist(biha03, 1, 3) | biha01 == 2
+gen byte dm_dx = (bidi01 == 1) if inlist(bidi01, 1, 2)
+gen byte trat_diab_inc = trat_diab
+replace trat_diab_inc = 0 if bidi01 == 2
+gen byte glucemia_1a = (bidi05 == 1) if inrange(bidi05, 1, 4)
+
 
 * Practicas preventivas de cancer (rastreo); no son diagnostico de cancer.
 * Mamografia en los ultimos 2 años (mujeres de 40 años o mas) y Papanicolaou en los ultimos
@@ -219,7 +231,7 @@ gen colon_rastreo = .   // no se relevo en esta ola
 
 keep id year etapa1 provincia pob_urb agl_urb region ponderador ingreso nbi cobertura ///
      sexo edad secundario laboral mala_salud acceso presion hipertenso trat_hiper ///
-     colesterol trat_col glucemia trat_diab mamografia papanicolaou colon_rastreo
+     colesterol trat_col glucemia trat_diab mamografia papanicolaou colon_rastreo hta_dx trat_hiper_inc dm_dx trat_diab_inc glucemia_1a
 destring id ponderador, replace
 recast double id ponderador
 save "ENFR/enfr_2009_clean", replace
@@ -296,6 +308,18 @@ gen trat_diab = .
 replace trat_diab = 1 if (bidi01==1 & bidi03==1 & bidi04_01==1)
 replace trat_diab = 0 if ((bidi01==1 & bidi03==2) | (bidi01==1 & bidi03==1 & bidi04_01==2))
 
+* Outcomes sin seleccion por diagnostico (2026-12-24). hta_dx = tiene diagnostico de
+* hipertension (mas de una vez); quien nunca se tomo la presion cuenta como 0. Los _inc
+* ponen 0 a quien no tiene diagnostico, para tener el tratamiento sobre toda la poblacion.
+gen byte hta_dx = (biha03 == 2) if inlist(biha03, 1, 2, 3)
+replace hta_dx = 0 if biha01 == 2
+gen byte trat_hiper_inc = trat_hiper
+replace trat_hiper_inc = 0 if inlist(biha03, 1, 3) | biha01 == 2
+gen byte dm_dx = (bidi01 == 1) if inlist(bidi01, 1, 2)
+gen byte trat_diab_inc = trat_diab
+replace trat_diab_inc = 0 if bidi01 == 2
+gen byte glucemia_1a = (bidi05 == 1) if inrange(bidi05, 1, 4)
+
 * Solo existe en 2013 (igual que en main_dofile.do)
 gen diabetes = (trat_diab != .)
 
@@ -316,7 +340,7 @@ replace colon_rastreo = 0 if edad >= 50 & bicc01_01 == 2 & bicc01_02 == 2 & bicc
 
 keep id year etapa1 provincia region pob_urb agl_urb ponderador ingreso nbi cobertura ///
      sexo edad secundario laboral mala_salud acceso presion hipertenso trat_hiper ///
-     colesterol trat_col glucemia diabetes trat_diab mamografia papanicolaou colon_rastreo
+     colesterol trat_col glucemia diabetes trat_diab mamografia papanicolaou colon_rastreo hta_dx trat_hiper_inc dm_dx trat_diab_inc glucemia_1a
 destring id ponderador, replace
 recast double id ponderador
 save "ENFR/enfr_2013_clean", replace
@@ -369,7 +393,7 @@ replace hipertenso = 0 if (biha03==1 | biha03==3)
 
 * CORREGIDO vs main_dofile.do: era "biha03==2 & biha04==1 | biha05_02==1" (| sin parentesis).
 * Se alinea con 2009/2013 (biha03==2 & biha04==1 & item de farmacos==1).
-* VERIFICAR contra el cuestionario 2018 que biha05_02 es el item de farmacos
+* Verificado contra el manual 2018 (2026-12-24): biha05_01 = dieta y biha05_02 = medicamentos
 * (en 2009/2013 es biha05_01).
 gen trat_hiper = .
 replace trat_hiper = 1 if (biha03==2 & biha04==1 & biha05_02==1)
@@ -396,6 +420,18 @@ gen trat_diab = .
 replace trat_diab = 1 if (bidi01==1 & bidi03==1 & (bidi04_01==1 | bidi04_03==1))
 replace trat_diab = 0 if ((bidi01==1 & bidi03==2) | (bidi01==1 & bidi03==1 & bidi04_01==2 & bidi04_03==2))
 
+* Outcomes sin seleccion por diagnostico (2026-12-24). hta_dx = tiene diagnostico de
+* hipertension (mas de una vez); quien nunca se tomo la presion cuenta como 0. Los _inc
+* ponen 0 a quien no tiene diagnostico, para tener el tratamiento sobre toda la poblacion.
+gen byte hta_dx = (biha03 == 2) if inlist(biha03, 1, 2, 3)
+replace hta_dx = 0 if biha01 == 2
+gen byte trat_hiper_inc = trat_hiper
+replace trat_hiper_inc = 0 if inlist(biha03, 1, 3) | biha01 == 2
+gen byte dm_dx = (bidi01 == 1) if inlist(bidi01, 1, 2)
+gen byte trat_diab_inc = trat_diab
+replace trat_diab_inc = 0 if bidi01 == 2
+gen byte glucemia_1a = (bidi07 == 1) if inrange(bidi07, 1, 4)
+
 
 * Practicas preventivas de cancer (rastreo); no son diagnostico de cancer.
 * Mamografia en los ultimos 2 años (mujeres de 40 años o mas) y Papanicolaou en los ultimos
@@ -412,7 +448,7 @@ replace colon_rastreo = 1 if edad >= 50 & (bicc01_01 == 1 | bicc01_02 == 1 | bic
 replace colon_rastreo = 0 if edad >= 50 & bicc01_01 == 2 & bicc01_02 == 2 & bicc01_03 == 2
 
 keep id year provincia region ponderador ingreso nbi cobertura sexo edad secundario ///
-     laboral mala_salud presion hipertenso trat_hiper colesterol trat_col glucemia trat_diab mamografia papanicolaou colon_rastreo
+     laboral mala_salud presion hipertenso trat_hiper colesterol trat_col glucemia trat_diab mamografia papanicolaou colon_rastreo hta_dx trat_hiper_inc dm_dx trat_diab_inc glucemia_1a
 destring id ponderador, replace
 recast double id ponderador
 save "ENFR/enfr_2018_clean", replace
@@ -480,6 +516,11 @@ label variable mamografia   "Mamografía en los últimos 2 años (mujeres 40+; p
 label variable papanicolaou "Papanicolaou en los últimos 2 años (mujeres; práctica preventiva)"
 label variable colon_rastreo "Estudio de rastreo de cáncer de colon alguna vez (50+; solo 2013 y 2018)"
 label variable diabetes     "Tiene dato de tratamiento de diabetes (solo 2013)"
+label variable hta_dx          "Diagnostico de hipertension (mas de una vez); 0 incluye nunca medido"
+label variable trat_hiper_inc  "Trata hipertension con farmacos, sobre toda la poblacion (0 si sin diagnostico)"
+label variable dm_dx           "Diagnostico de diabetes alguna vez (incluye diabetes gestacional)"
+label variable trat_diab_inc   "Trata diabetes con farmacos, sobre toda la poblacion (0 si sin diagnostico)"
+label variable glucemia_1a     "Medicion de glucemia en el ultimo anio"
 
 *--- Provincia en todas las olas ---------------------------------------------
 quietly count if missing(provincia)
