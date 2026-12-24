@@ -388,9 +388,13 @@ gen glucemia = .
 replace glucemia = 1 if inlist(bidi07, 1, 2, 3)
 replace glucemia = 0 if bidi07 == 4
 
+* En 2018 el tratamiento con farmacos se pregunta en dos items: bidi04_01 = insulina y
+* bidi04_03 = medicamentos (bidi04_02 = dieta); en 2009/2013 bidi04_01 = medicamentos.
+* Tratado = insulina o medicamentos; no tratado = ninguno de los dos. La version anterior
+* dejaba en 0 a quien respondia Si a uno solo (la media de 2018 caia a 0,09 contra 0,40-0,44).
 gen trat_diab = .
 replace trat_diab = 1 if (bidi01==1 & bidi03==1 & (bidi04_01==1 | bidi04_03==1))
-replace trat_diab = 0 if ((bidi01==1 & bidi03==2) | (bidi01==1 & bidi03==1 & (bidi04_01==2 | bidi04_03==2)))
+replace trat_diab = 0 if ((bidi01==1 & bidi03==2) | (bidi01==1 & bidi03==1 & bidi04_01==2 & bidi04_03==2))
 
 
 * Practicas preventivas de cancer (rastreo); no son diagnostico de cancer.
