@@ -12,9 +12,9 @@ Insumo posterior: análisis económico del POFMCA / mecanismos de coordinación 
 
 ## Diseño econométrico (decisiones vigentes)
 - DiD con tratamiento escalonado, 24 provincias, corte transversal repetido (unidad = persona; olas 2009, 2013 y 2018).
-- Población: `cobertura==0` (solo cobertura pública), edad >= 40 (se varía en los análisis de sensibilidad y chequeos de robustez). 
+- Población: `cobertura==0` (solo cobertura pública), edad >= 18 (decisión del 2026-12-28; edad >= 40 como sensibilidad y para replicar a Ferrante; global `edad_min` en los do-files 07 y 08; las banderas `muestra` y `analisis` de 04 siguen en 40).
 - Outcomes: `presion`, `glucemia`, `trat_hiper`, `trat_diab`. Placebo: variables de `colesterol` y `cancer`.
-- Estimador principal: `did_multiplegt_dyn`. Robustez: Callaway & Sant'Anna (`csdid`, `nevertreated` y `notyet`).
+- Estimador principal (decisión del 2026-12-28): Callaway & Sant'Anna (`csdid`) binario, una etapa de REDES por vez contra `plan_redes == 0` (`code/08_csdid_por_etapa.do`, `docs/estrategia_did_por_etapa.md`); nunca una etapa como control de otra. Espejo: `did_multiplegt_dyn` y 2x2 manual con `boottest`.
 - Tratamiento válido = `plan_redes` (2009, 2013, 2018). `cobertura_redes` de los .xls del INDEC se conserva solo en 2005, donde `plan_redes` no existe (excepción provisoria). Decisión del 2026-12-17: reemplaza a `COBERTURA_REDES` x 11 provincias Redes 1 de Ferrante.
   Decisión del 2026-12-21: `plan_redes` es la etapa fija de la localidad; unidad = persona; 2005 fuera del análisis; tratamiento `d_redes` y cohorte `gvar` en `code/04_tratamiento_cohortes.do` (ver `docs/DECISIONES.md`). Contrastado con `tab year plan_redes, row` (estructura de etapas relativamente constante entre olas dentro de cada provincia).
 - Antes de cualquier TWFE de referencia: Goodman-Bacon + `twowayfeweights`.
