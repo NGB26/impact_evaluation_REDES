@@ -14,7 +14,7 @@ REDES 1, 2 y 3 son intervenciones sobre localidades distintas. Se estima **una e
 |---|---|---|---|---|
 | R1 | 2013. La Pampa (ingreso 2013-11-21): 2018. Santa Fe (2013-11-11): 2013 | solo 2009 | `plan_redes == 0` | 2013 y 2018 |
 | R2 | 2018 | 2009 y 2013 | `plan_redes == 0` | 2018 |
-| R3 | 2018, salvo `grupo_tipo == 4` (Buenos Aires, San Luis, Tierra del Fuego; ingreso 2019) | 2009 y 2013 | `plan_redes == 0` | 2018 (exposición 0-7 meses) |
+| R3 | 2018, salvo `grupo_tipo == 4` (Buenos Aires R3, ingreso 2019-03; verificado con `enfr_analitica.dta`, San Luis y Tierra del Fuego R3 no existen como celdas) | 2009 y 2013 | `plan_redes == 0` | 2018 (exposición 0-7 meses) |
 
 [L] DECISIONES.md 2026-12-21 y 2026-12-22. Corrección respecto de una versión previa de esta tabla: **Santa Fe R1 es cohorte 2013**, no 2018 (la regla es `fecha_enc >= fecha_ingreso`, con campo al 2013-11-15). La Pampa y Santa Fe son `celda_cercana` y salen en la base principal.
 

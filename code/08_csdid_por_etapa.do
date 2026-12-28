@@ -18,6 +18,8 @@
   - time = ola (1, 2, 3; sin huecos) y g = 2 (cohorte 2013) o 3 (cohorte 2018).
   - Etapa 1: un solo pre-periodo (2009), sin prueba de tendencias previas. Etapas 2 y 3:
     el contraste 2009-2013 contra plan_redes == 0 es el pre-trend (ventana 1-2 del espejo).
+  - grupo_tipo == 4 = Buenos Aires R3 (ingreso 2019-03; una sola provincia, es decir un unico
+    cluster de control) y Cordoba R2 (solo 2009). San Luis y Tierra del Fuego R3 no existen como celdas.
   - Etapa 3: exposicion minima en 2018 (0-7 meses segun DECISIONES.md); se estima
     porque se pidio, pero se lee como chequeo.
   - El periodo base de csdid depende de la version instalada (varying o universal):
@@ -37,7 +39,7 @@ cd "$root"
 * Parametros
 global edad_min    18      // 18 = adultos; 40 = muestra de Ferrante y de los do-files 05 y 06
 global excl_cercana 1      // 1 = saca celdas con ingreso a menos de 1 mes del campo (La Pampa, Santa Fe, Salta R3)
-global incl_tipo4   0      // 1 = deja en etapa 3 a Buenos Aires, San Luis y Tierra del Fuego como "todavia no tratados" (g = 0)
+global incl_tipo4   0      // 1 = deja a Buenos Aires R3 (unica provincia tipo 4 de la etapa 3) como "todavia no tratados" (g = 0)
 
 capture log close
 log using "ENFR/08_csdid_por_etapa.log", replace text
@@ -69,7 +71,10 @@ if $excl_cercana == 1 {
 if $incl_tipo4 == 0 {
     drop if grupo_tipo == 4
 }
-assert plan_redes == 3 if grupo_tipo == 4
+* grupo_tipo == 4 son dos celdas (verificado con enfr_analitica): Buenos Aires R3 (ingreso 2019-03)
+* y Cordoba R2, que solo tiene observaciones en 2009 (41 en total): esta ultima sale siempre.
+drop if grupo_tipo == 4 & plan_redes == 2
+assert plan_redes == 3 & provincia == 6 if grupo_tipo == 4
 
 gen byte sexo2 = (sexo == 2) if !missing(sexo)
 keep if !missing(sexo2, edad, secundario)      // misma muestra de covariables en todas las columnas
@@ -125,7 +130,7 @@ program define cs_etapa
     *     1-2 = 2009 vs 2013, 1-3 = 2009 vs 2018, 2-3 = 2013 vs 2018.
     *     Etapa 1: ventana 1-2 = ATT(2013,2013) y 1-3 = ATT(2013,2018); la 2-3 compara dos olas
     *     ya tratadas (solo descriptiva). Etapas 2 y 3: la 1-2 es el pre-trend y la 2-3 es ATT(2018,2018).
-    gen byte tr = (plan_redes == `k')
+    gen byte tr = (g > 0)      // no (plan_redes == k): con incl_tipo4 = 1, Buenos Aires R3 queda como control (g = 0)
     gen byte post12 = (t == 2)
     gen byte did12 = tr * post12
     gen byte post13 = (t == 3)
