@@ -46,7 +46,7 @@
   - La marca de 2005 no se puede validar a nivel de area (los codigos de area no se enlazan
     entre olas). La marca de 2009 es otra clasificacion y NO se usa.
   - Requiere reghdfe, ftools y boottest (ssc install). Si falla boottest, p_wcb queda missing
-    y rc_boot lo indica. Tiempo: unas 330 regresiones y 470 bootstraps con 999 reps; primera corrida con $reps = 99.
+    y rc_boot lo indica. Tiempo: unas 300 regresiones y 410 bootstraps con 999 reps; primera corrida con $reps = 99.
 ==============================================================================*/
 
 clear all
@@ -812,189 +812,6 @@ post_coef `ph' R1 B3_R1plan 18 X1 papanicolaou r113 `rcr'
 post_coef `ph' R1 B3_R1plan 18 X1 papanicolaou r118 `rcr'
 
 *==============================================================================
-* 1G. Event study "varying" con 2005 (cada ola contra la inmediata anterior; X0 y X1). V1 = solo marca; V2 = solo R2/R3 (sin marca)
-*     ev1 = exposicion por marca x post (V1); ev2 = exposicion a REDES 2 y 3 x post, sin marca (V2; placebo en 2013).
-*     Pares: 0509 (previo), 0913 (entrada de R1) y 1318. FE de provincia absorbido; postv como regresor.
-*==============================================================================
-
-* --- par 2005->2009
-use `todo', clear
-keep if inlist(year, 2005, 2009) & cobertura == 0 & edad >= 18 & ok == 1 & !missing(eflag, s23)
-gen byte postv = (year == 2009)
-gen double ev1 = eflag * postv
-gen double ev2 = s23 * postv
-* X0
-capture quietly reghdfe presion ev1 postv [aw = w], absorb(provincia) vce(cluster provincia)
-post_coef `ph' R1 V1_0509 18 X0 presion ev1 `=_rc'
-capture quietly reghdfe presion ev2 postv [aw = w], absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 V2_0509 18 X0 presion ev2 `rcr'
-capture quietly reghdfe hta_dx ev1 postv [aw = w], absorb(provincia) vce(cluster provincia)
-post_coef `ph' R1 V1_0509 18 X0 hta_dx ev1 `=_rc'
-capture quietly reghdfe hta_dx ev2 postv [aw = w], absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 V2_0509 18 X0 hta_dx ev2 `rcr'
-capture quietly reghdfe trat_hiper_inc ev1 postv [aw = w], absorb(provincia) vce(cluster provincia)
-post_coef `ph' R1 V1_0509 18 X0 trat_hiper_inc ev1 `=_rc'
-capture quietly reghdfe trat_hiper_inc ev2 postv [aw = w], absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 V2_0509 18 X0 trat_hiper_inc ev2 `rcr'
-capture quietly reghdfe trat_diab ev1 postv [aw = w], absorb(provincia) vce(cluster provincia)
-post_coef `ph' R1 V1_0509 18 X0 trat_diab ev1 `=_rc'
-capture quietly reghdfe trat_diab ev2 postv [aw = w], absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 V2_0509 18 X0 trat_diab ev2 `rcr'
-capture quietly reghdfe colesterol ev1 postv [aw = w], absorb(provincia) vce(cluster provincia)
-post_coef `ph' R1 V1_0509 18 X0 colesterol ev1 `=_rc'
-capture quietly reghdfe colesterol ev2 postv [aw = w], absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 V2_0509 18 X0 colesterol ev2 `rcr'
-* X1
-capture quietly reghdfe presion ev1 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
-post_coef `ph' R1 V1_0509 18 X1 presion ev1 `=_rc'
-capture quietly reghdfe presion ev2 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 V2_0509 18 X1 presion ev2 `rcr'
-capture quietly reghdfe hta_dx ev1 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
-post_coef `ph' R1 V1_0509 18 X1 hta_dx ev1 `=_rc'
-capture quietly reghdfe hta_dx ev2 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 V2_0509 18 X1 hta_dx ev2 `rcr'
-capture quietly reghdfe trat_hiper_inc ev1 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
-post_coef `ph' R1 V1_0509 18 X1 trat_hiper_inc ev1 `=_rc'
-capture quietly reghdfe trat_hiper_inc ev2 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 V2_0509 18 X1 trat_hiper_inc ev2 `rcr'
-capture quietly reghdfe trat_diab ev1 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
-post_coef `ph' R1 V1_0509 18 X1 trat_diab ev1 `=_rc'
-capture quietly reghdfe trat_diab ev2 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 V2_0509 18 X1 trat_diab ev2 `rcr'
-capture quietly reghdfe colesterol ev1 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
-post_coef `ph' R1 V1_0509 18 X1 colesterol ev1 `=_rc'
-capture quietly reghdfe colesterol ev2 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 V2_0509 18 X1 colesterol ev2 `rcr'
-
-* --- par 2009->2013
-use `todo', clear
-keep if inlist(year, 2009, 2013) & cobertura == 0 & edad >= 18 & ok == 1 & !missing(eflag, s23)
-gen byte postv = (year == 2013)
-gen double ev1 = eflag * postv
-gen double ev2 = s23 * postv
-* X0
-capture quietly reghdfe presion ev1 postv [aw = w], absorb(provincia) vce(cluster provincia)
-post_coef `ph' R1 V1_0913 18 X0 presion ev1 `=_rc'
-capture quietly reghdfe presion ev2 postv [aw = w], absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 V2_0913 18 X0 presion ev2 `rcr'
-capture quietly reghdfe hta_dx ev1 postv [aw = w], absorb(provincia) vce(cluster provincia)
-post_coef `ph' R1 V1_0913 18 X0 hta_dx ev1 `=_rc'
-capture quietly reghdfe hta_dx ev2 postv [aw = w], absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 V2_0913 18 X0 hta_dx ev2 `rcr'
-capture quietly reghdfe trat_hiper_inc ev1 postv [aw = w], absorb(provincia) vce(cluster provincia)
-post_coef `ph' R1 V1_0913 18 X0 trat_hiper_inc ev1 `=_rc'
-capture quietly reghdfe trat_hiper_inc ev2 postv [aw = w], absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 V2_0913 18 X0 trat_hiper_inc ev2 `rcr'
-capture quietly reghdfe trat_diab ev1 postv [aw = w], absorb(provincia) vce(cluster provincia)
-post_coef `ph' R1 V1_0913 18 X0 trat_diab ev1 `=_rc'
-capture quietly reghdfe trat_diab ev2 postv [aw = w], absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 V2_0913 18 X0 trat_diab ev2 `rcr'
-capture quietly reghdfe colesterol ev1 postv [aw = w], absorb(provincia) vce(cluster provincia)
-post_coef `ph' R1 V1_0913 18 X0 colesterol ev1 `=_rc'
-capture quietly reghdfe colesterol ev2 postv [aw = w], absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 V2_0913 18 X0 colesterol ev2 `rcr'
-* X1
-capture quietly reghdfe presion ev1 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
-post_coef `ph' R1 V1_0913 18 X1 presion ev1 `=_rc'
-capture quietly reghdfe presion ev2 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 V2_0913 18 X1 presion ev2 `rcr'
-capture quietly reghdfe hta_dx ev1 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
-post_coef `ph' R1 V1_0913 18 X1 hta_dx ev1 `=_rc'
-capture quietly reghdfe hta_dx ev2 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 V2_0913 18 X1 hta_dx ev2 `rcr'
-capture quietly reghdfe trat_hiper_inc ev1 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
-post_coef `ph' R1 V1_0913 18 X1 trat_hiper_inc ev1 `=_rc'
-capture quietly reghdfe trat_hiper_inc ev2 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 V2_0913 18 X1 trat_hiper_inc ev2 `rcr'
-capture quietly reghdfe trat_diab ev1 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
-post_coef `ph' R1 V1_0913 18 X1 trat_diab ev1 `=_rc'
-capture quietly reghdfe trat_diab ev2 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 V2_0913 18 X1 trat_diab ev2 `rcr'
-capture quietly reghdfe colesterol ev1 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
-post_coef `ph' R1 V1_0913 18 X1 colesterol ev1 `=_rc'
-capture quietly reghdfe colesterol ev2 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 V2_0913 18 X1 colesterol ev2 `rcr'
-
-* --- par 2013->2018
-use `todo', clear
-keep if inlist(year, 2013, 2018) & cobertura == 0 & edad >= 18 & ok == 1 & !missing(eflag, s23)
-gen byte postv = (year == 2018)
-gen double ev1 = eflag * postv
-gen double ev2 = s23 * postv
-* X0
-capture quietly reghdfe presion ev1 postv [aw = w], absorb(provincia) vce(cluster provincia)
-post_coef `ph' R1 V1_1318 18 X0 presion ev1 `=_rc'
-capture quietly reghdfe presion ev2 postv [aw = w], absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 V2_1318 18 X0 presion ev2 `rcr'
-capture quietly reghdfe hta_dx ev1 postv [aw = w], absorb(provincia) vce(cluster provincia)
-post_coef `ph' R1 V1_1318 18 X0 hta_dx ev1 `=_rc'
-capture quietly reghdfe hta_dx ev2 postv [aw = w], absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 V2_1318 18 X0 hta_dx ev2 `rcr'
-capture quietly reghdfe trat_hiper_inc ev1 postv [aw = w], absorb(provincia) vce(cluster provincia)
-post_coef `ph' R1 V1_1318 18 X0 trat_hiper_inc ev1 `=_rc'
-capture quietly reghdfe trat_hiper_inc ev2 postv [aw = w], absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 V2_1318 18 X0 trat_hiper_inc ev2 `rcr'
-capture quietly reghdfe trat_diab ev1 postv [aw = w], absorb(provincia) vce(cluster provincia)
-post_coef `ph' R1 V1_1318 18 X0 trat_diab ev1 `=_rc'
-capture quietly reghdfe trat_diab ev2 postv [aw = w], absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 V2_1318 18 X0 trat_diab ev2 `rcr'
-capture quietly reghdfe colesterol ev1 postv [aw = w], absorb(provincia) vce(cluster provincia)
-post_coef `ph' R1 V1_1318 18 X0 colesterol ev1 `=_rc'
-capture quietly reghdfe colesterol ev2 postv [aw = w], absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 V2_1318 18 X0 colesterol ev2 `rcr'
-* X1
-capture quietly reghdfe presion ev1 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
-post_coef `ph' R1 V1_1318 18 X1 presion ev1 `=_rc'
-capture quietly reghdfe presion ev2 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 V2_1318 18 X1 presion ev2 `rcr'
-capture quietly reghdfe hta_dx ev1 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
-post_coef `ph' R1 V1_1318 18 X1 hta_dx ev1 `=_rc'
-capture quietly reghdfe hta_dx ev2 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 V2_1318 18 X1 hta_dx ev2 `rcr'
-capture quietly reghdfe trat_hiper_inc ev1 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
-post_coef `ph' R1 V1_1318 18 X1 trat_hiper_inc ev1 `=_rc'
-capture quietly reghdfe trat_hiper_inc ev2 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 V2_1318 18 X1 trat_hiper_inc ev2 `rcr'
-capture quietly reghdfe trat_diab ev1 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
-post_coef `ph' R1 V1_1318 18 X1 trat_diab ev1 `=_rc'
-capture quietly reghdfe trat_diab ev2 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 V2_1318 18 X1 trat_diab ev2 `rcr'
-capture quietly reghdfe colesterol ev1 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
-post_coef `ph' R1 V1_1318 18 X1 colesterol ev1 `=_rc'
-capture quietly reghdfe colesterol ev2 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 V2_1318 18 X1 colesterol ev2 `rcr'
-
-*==============================================================================
 * PARTE 2. REDES 2 aparte (2009-2018 con plan_redes; 2005 no se usa)
 *==============================================================================
 
@@ -1532,13 +1349,13 @@ post_coef `ph' R2 C6_R2_09_13 40 X1 glucemia_1a did `=_rc'
 *==============================================================================
 postclose `ph'
 use "ENFR/10_resultados", clear
-assert _N == 470     // una fila por llamada a post_coef; si falta alguna, un coeficiente se perdio
+assert _N == 410     // una fila por llamada a post_coef; si falta alguna, un coeficiente se perdio
 
 * Holm con m fijo: 3 primarios en R1 (glucemia_1a no existe en 2005) y 4 en R2.
 * Si boottest fallo, el p queda missing y no se corrige por menos.
 gen byte pri = inlist(y, "presion", "hta_dx", "trat_hiper_inc") | (analisis == "R2" & y == "glucemia_1a")
-* Holm solo en efectos: no se ajustan tendencias previas, placebos ni la 1G (descriptiva)
-replace pri = 0 if inlist(coef, "ef05", "r105", "q05", "q13", "q18") | substr(spec, 1, 2) == "C6" | substr(spec, 1, 1) == "V"
+* Holm solo en efectos: no se ajustan tendencias previas ni placebos
+replace pri = 0 if inlist(coef, "ef05", "r105", "q05", "q13", "q18") | substr(spec, 1, 2) == "C6"
 gen byte mm  = cond(analisis == "R1", 3, 4)
 egen long cel = group(analisis spec edad cov coef)
 bysort cel pri (p_wcb): gen double p_holm = (mm - _n + 1) * p_wcb if pri == 1 & !missing(p_wcb)
@@ -1625,90 +1442,148 @@ graph export "ENFR/10_graf_trat_diab_marca.png", replace width(1200)
 restore
 
 *==============================================================================
-* PARTE 4. Event study "varying" al estilo csdid_plot (V1: SOLO marca INDEC, con covariables, IC 95% t(23))
-*     Pre-tratamiento en azul, post en rojo; e = -1 (2005->09), 0 (2009->13: entrada de R1), 1 (2013->18).
-*     IC con EE por provincia (no bootstrap). Un grafico por outcome, repetidos a mano.
+* PARTE 4. Doble diferencia contra 2009, estilo csdid_plot: 2005, 2013 y 2018 cada una contra 2009 (base)
+*     Fila A: B1 (solo marca; ef05 ef13 ef18). Fila B: B2 (solo R2/R3, sin marca; q05 q13 q18).
+*     Con covariables (X1), IC 95% t(23) con EE por provincia (no bootstrap). 2005 y 2009 en azul (pre), 2013 y 2018 en rojo.
 *==============================================================================
 use "ENFR/10_resultados", clear
-keep if cov == "X1" & coef == "ev1" & substr(spec, 1, 2) == "V1"
-gen int e = -1 if substr(spec, -4, 4) == "0509"
-replace e = 0 if substr(spec, -4, 4) == "0913"
-replace e = 1 if substr(spec, -4, 4) == "1318"
+keep if cov == "X1" & ((spec == "B1_marca" & inlist(coef, "ef05", "ef13", "ef18")) | (spec == "B2_solo_R23" & inlist(coef, "q05", "q13", "q18")))
+gen int ola_ = 2005 if inlist(coef, "ef05", "q05")
+replace ola_ = 2013 if inlist(coef, "ef13", "q13")
+replace ola_ = 2018 if inlist(coef, "ef18", "q18")
 gen double lo = b - invttail(G - 1, 0.025) * se
 gen double hi = b + invttail(G - 1, 0.025) * se
-tempfile ev
-save `ev'
-use `ev', clear
-keep if y == "presion"
-twoway (rcap lo hi e if e < 0, lcolor(navy)) (scatter b e if e < 0, mcolor(navy)) (rcap lo hi e if e >= 0, lcolor(maroon)) (scatter b e if e >= 0, mcolor(maroon)) (line b e, lcolor(gs10)), ///
-       yline(0, lcolor(black)) xline(-0.5, lpattern(dash) lcolor(black)) xlabel(-1 "-1 (2005-09)" 0 "0 (2009-13)" 1 "1 (2013-18)") xscale(range(-1.4 1.4)) ///
-       legend(order(2 "Pre-tratamiento" 4 "Post-tratamiento") rows(1) position(6)) xtitle("Periodos relativos a la entrada de REDES 1") ytitle("Cambio de la brecha (exposicion 0 a 1)") title("Medicion de presion") graphregion(color(white))
-graph export "ENFR/10_graf_es_presion.png", replace width(1200)
-use `ev', clear
-keep if y == "hta_dx"
-twoway (rcap lo hi e if e < 0, lcolor(navy)) (scatter b e if e < 0, mcolor(navy)) (rcap lo hi e if e >= 0, lcolor(maroon)) (scatter b e if e >= 0, mcolor(maroon)) (line b e, lcolor(gs10)), ///
-       yline(0, lcolor(black)) xline(-0.5, lpattern(dash) lcolor(black)) xlabel(-1 "-1 (2005-09)" 0 "0 (2009-13)" 1 "1 (2013-18)") xscale(range(-1.4 1.4)) ///
-       legend(order(2 "Pre-tratamiento" 4 "Post-tratamiento") rows(1) position(6)) xtitle("Periodos relativos a la entrada de REDES 1") ytitle("Cambio de la brecha (exposicion 0 a 1)") title("Diagnostico de HTA") graphregion(color(white))
-graph export "ENFR/10_graf_es_hta_dx.png", replace width(1200)
-use `ev', clear
-keep if y == "trat_hiper_inc"
-twoway (rcap lo hi e if e < 0, lcolor(navy)) (scatter b e if e < 0, mcolor(navy)) (rcap lo hi e if e >= 0, lcolor(maroon)) (scatter b e if e >= 0, mcolor(maroon)) (line b e, lcolor(gs10)), ///
-       yline(0, lcolor(black)) xline(-0.5, lpattern(dash) lcolor(black)) xlabel(-1 "-1 (2005-09)" 0 "0 (2009-13)" 1 "1 (2013-18)") xscale(range(-1.4 1.4)) ///
-       legend(order(2 "Pre-tratamiento" 4 "Post-tratamiento") rows(1) position(6)) xtitle("Periodos relativos a la entrada de REDES 1") ytitle("Cambio de la brecha (exposicion 0 a 1)") title("Tratamiento de HTA (incondicional)") graphregion(color(white))
-graph export "ENFR/10_graf_es_trat_hiper_inc.png", replace width(1200)
-use `ev', clear
-keep if y == "trat_diab"
-twoway (rcap lo hi e if e < 0, lcolor(navy)) (scatter b e if e < 0, mcolor(navy)) (rcap lo hi e if e >= 0, lcolor(maroon)) (scatter b e if e >= 0, mcolor(maroon)) (line b e, lcolor(gs10)), ///
-       yline(0, lcolor(black)) xline(-0.5, lpattern(dash) lcolor(black)) xlabel(-1 "-1 (2005-09)" 0 "0 (2009-13)" 1 "1 (2013-18)") xscale(range(-1.4 1.4)) ///
-       legend(order(2 "Pre-tratamiento" 4 "Post-tratamiento") rows(1) position(6)) xtitle("Periodos relativos a la entrada de REDES 1") ytitle("Cambio de la brecha (exposicion 0 a 1)") title("Tratamiento de diabetes (condicionado)") graphregion(color(white))
-graph export "ENFR/10_graf_es_trat_diab.png", replace width(1200)
-use `ev', clear
-keep if y == "colesterol"
-twoway (rcap lo hi e if e < 0, lcolor(navy)) (scatter b e if e < 0, mcolor(navy)) (rcap lo hi e if e >= 0, lcolor(maroon)) (scatter b e if e >= 0, mcolor(maroon)) (line b e, lcolor(gs10)), ///
-       yline(0, lcolor(black)) xline(-0.5, lpattern(dash) lcolor(black)) xlabel(-1 "-1 (2005-09)" 0 "0 (2009-13)" 1 "1 (2013-18)") xscale(range(-1.4 1.4)) ///
-       legend(order(2 "Pre-tratamiento" 4 "Post-tratamiento") rows(1) position(6)) xtitle("Periodos relativos a la entrada de REDES 1") ytitle("Cambio de la brecha (exposicion 0 a 1)") title("Colesterol medido (placebo)") graphregion(color(white))
-graph export "ENFR/10_graf_es_colesterol.png", replace width(1200)
-
-
-* Mismo grafico para REDES 2 y 3 SOLAS (sin marca): V2, coeficiente ev2 (en 2013 aun no operaban: placebo)
-use "ENFR/10_resultados", clear
-keep if cov == "X1" & coef == "ev2" & substr(spec, 1, 2) == "V2"
-gen int e = -1 if substr(spec, -4, 4) == "0509"
-replace e = 0 if substr(spec, -4, 4) == "0913"
-replace e = 1 if substr(spec, -4, 4) == "1318"
-gen double lo = b - invttail(G - 1, 0.025) * se
-gen double hi = b + invttail(G - 1, 0.025) * se
-tempfile ev2
-save `ev2'
-use `ev2', clear
-keep if y == "presion"
-twoway (rcap lo hi e, lcolor(forest_green)) (scatter b e, mcolor(forest_green)) (line b e, lcolor(gs10)), ///
-       yline(0, lcolor(black)) xline(-0.5, lpattern(dash) lcolor(black)) xlabel(-1 "-1 (2005-09)" 0 "0 (2009-13)" 1 "1 (2013-18)") xscale(range(-1.4 1.4)) ///
-       legend(off) xtitle("Periodos (referencia: entrada de REDES 1)") ytitle("Cambio de la brecha (exposicion 0 a 1)") title("R2 y R3 solas: Medicion de presion") graphregion(color(white))
-graph export "ENFR/10_graf_es_r23_presion.png", replace width(1200)
-use `ev2', clear
-keep if y == "hta_dx"
-twoway (rcap lo hi e, lcolor(forest_green)) (scatter b e, mcolor(forest_green)) (line b e, lcolor(gs10)), ///
-       yline(0, lcolor(black)) xline(-0.5, lpattern(dash) lcolor(black)) xlabel(-1 "-1 (2005-09)" 0 "0 (2009-13)" 1 "1 (2013-18)") xscale(range(-1.4 1.4)) ///
-       legend(off) xtitle("Periodos (referencia: entrada de REDES 1)") ytitle("Cambio de la brecha (exposicion 0 a 1)") title("R2 y R3 solas: Diagnostico de HTA") graphregion(color(white))
-graph export "ENFR/10_graf_es_r23_hta_dx.png", replace width(1200)
-use `ev2', clear
-keep if y == "trat_hiper_inc"
-twoway (rcap lo hi e, lcolor(forest_green)) (scatter b e, mcolor(forest_green)) (line b e, lcolor(gs10)), ///
-       yline(0, lcolor(black)) xline(-0.5, lpattern(dash) lcolor(black)) xlabel(-1 "-1 (2005-09)" 0 "0 (2009-13)" 1 "1 (2013-18)") xscale(range(-1.4 1.4)) ///
-       legend(off) xtitle("Periodos (referencia: entrada de REDES 1)") ytitle("Cambio de la brecha (exposicion 0 a 1)") title("R2 y R3 solas: Tratamiento de HTA (incondicional)") graphregion(color(white))
-graph export "ENFR/10_graf_es_r23_trat_hiper_inc.png", replace width(1200)
-use `ev2', clear
-keep if y == "trat_diab"
-twoway (rcap lo hi e, lcolor(forest_green)) (scatter b e, mcolor(forest_green)) (line b e, lcolor(gs10)), ///
-       yline(0, lcolor(black)) xline(-0.5, lpattern(dash) lcolor(black)) xlabel(-1 "-1 (2005-09)" 0 "0 (2009-13)" 1 "1 (2013-18)") xscale(range(-1.4 1.4)) ///
-       legend(off) xtitle("Periodos (referencia: entrada de REDES 1)") ytitle("Cambio de la brecha (exposicion 0 a 1)") title("R2 y R3 solas: Tratamiento de diabetes (condicionado)") graphregion(color(white))
-graph export "ENFR/10_graf_es_r23_trat_diab.png", replace width(1200)
-use `ev2', clear
-keep if y == "colesterol"
-twoway (rcap lo hi e, lcolor(forest_green)) (scatter b e, mcolor(forest_green)) (line b e, lcolor(gs10)), ///
-       yline(0, lcolor(black)) xline(-0.5, lpattern(dash) lcolor(black)) xlabel(-1 "-1 (2005-09)" 0 "0 (2009-13)" 1 "1 (2013-18)") xscale(range(-1.4 1.4)) ///
-       legend(off) xtitle("Periodos (referencia: entrada de REDES 1)") ytitle("Cambio de la brecha (exposicion 0 a 1)") title("R2 y R3 solas: Colesterol medido (placebo)") graphregion(color(white))
-graph export "ENFR/10_graf_es_r23_colesterol.png", replace width(1200)
+tempfile es
+save `es'
+use `es', clear
+keep if spec == "B1_marca" & y == "presion"
+local n1 = _N + 1
+set obs `n1'
+replace ola_ = 2009 in `n1'
+replace b = 0 in `n1'
+replace lo = 0 in `n1'
+replace hi = 0 in `n1'
+sort ola_
+twoway (rcap lo hi ola_ if ola_ < 2009, lcolor(navy)) (scatter b ola_ if ola_ < 2009, mcolor(navy)) (scatter b ola_ if ola_ == 2009, mcolor(white) mlcolor(navy)) (rcap lo hi ola_ if ola_ > 2009, lcolor(maroon)) (scatter b ola_ if ola_ > 2009, mcolor(maroon)) (line b ola_, lcolor(gs10)), ///
+       yline(0, lcolor(black)) xline(2009, lpattern(dash) lcolor(black)) xlabel(2005 2009 2013 2018) xscale(range(2004 2019)) ///
+       legend(order(2 "Pre (2005)" 3 "Base 2009" 5 "Contra 2009") rows(1) position(6)) xtitle("Ola") ytitle("Cambio de la brecha (exposicion 0 a 1)") title("Solo marca INDEC: Medicion de presion") graphregion(color(white))
+graph export "ENFR/10_graf_es09_marca_presion.png", replace width(1200)
+use `es', clear
+keep if spec == "B1_marca" & y == "hta_dx"
+local n1 = _N + 1
+set obs `n1'
+replace ola_ = 2009 in `n1'
+replace b = 0 in `n1'
+replace lo = 0 in `n1'
+replace hi = 0 in `n1'
+sort ola_
+twoway (rcap lo hi ola_ if ola_ < 2009, lcolor(navy)) (scatter b ola_ if ola_ < 2009, mcolor(navy)) (scatter b ola_ if ola_ == 2009, mcolor(white) mlcolor(navy)) (rcap lo hi ola_ if ola_ > 2009, lcolor(maroon)) (scatter b ola_ if ola_ > 2009, mcolor(maroon)) (line b ola_, lcolor(gs10)), ///
+       yline(0, lcolor(black)) xline(2009, lpattern(dash) lcolor(black)) xlabel(2005 2009 2013 2018) xscale(range(2004 2019)) ///
+       legend(order(2 "Pre (2005)" 3 "Base 2009" 5 "Contra 2009") rows(1) position(6)) xtitle("Ola") ytitle("Cambio de la brecha (exposicion 0 a 1)") title("Solo marca INDEC: Diagnostico de HTA") graphregion(color(white))
+graph export "ENFR/10_graf_es09_marca_hta_dx.png", replace width(1200)
+use `es', clear
+keep if spec == "B1_marca" & y == "trat_hiper_inc"
+local n1 = _N + 1
+set obs `n1'
+replace ola_ = 2009 in `n1'
+replace b = 0 in `n1'
+replace lo = 0 in `n1'
+replace hi = 0 in `n1'
+sort ola_
+twoway (rcap lo hi ola_ if ola_ < 2009, lcolor(navy)) (scatter b ola_ if ola_ < 2009, mcolor(navy)) (scatter b ola_ if ola_ == 2009, mcolor(white) mlcolor(navy)) (rcap lo hi ola_ if ola_ > 2009, lcolor(maroon)) (scatter b ola_ if ola_ > 2009, mcolor(maroon)) (line b ola_, lcolor(gs10)), ///
+       yline(0, lcolor(black)) xline(2009, lpattern(dash) lcolor(black)) xlabel(2005 2009 2013 2018) xscale(range(2004 2019)) ///
+       legend(order(2 "Pre (2005)" 3 "Base 2009" 5 "Contra 2009") rows(1) position(6)) xtitle("Ola") ytitle("Cambio de la brecha (exposicion 0 a 1)") title("Solo marca INDEC: Tratamiento de HTA (incondicional)") graphregion(color(white))
+graph export "ENFR/10_graf_es09_marca_trat_hiper_inc.png", replace width(1200)
+use `es', clear
+keep if spec == "B1_marca" & y == "trat_diab"
+local n1 = _N + 1
+set obs `n1'
+replace ola_ = 2009 in `n1'
+replace b = 0 in `n1'
+replace lo = 0 in `n1'
+replace hi = 0 in `n1'
+sort ola_
+twoway (rcap lo hi ola_ if ola_ < 2009, lcolor(navy)) (scatter b ola_ if ola_ < 2009, mcolor(navy)) (scatter b ola_ if ola_ == 2009, mcolor(white) mlcolor(navy)) (rcap lo hi ola_ if ola_ > 2009, lcolor(maroon)) (scatter b ola_ if ola_ > 2009, mcolor(maroon)) (line b ola_, lcolor(gs10)), ///
+       yline(0, lcolor(black)) xline(2009, lpattern(dash) lcolor(black)) xlabel(2005 2009 2013 2018) xscale(range(2004 2019)) ///
+       legend(order(2 "Pre (2005)" 3 "Base 2009" 5 "Contra 2009") rows(1) position(6)) xtitle("Ola") ytitle("Cambio de la brecha (exposicion 0 a 1)") title("Solo marca INDEC: Tratamiento de diabetes (condicionado)") graphregion(color(white))
+graph export "ENFR/10_graf_es09_marca_trat_diab.png", replace width(1200)
+use `es', clear
+keep if spec == "B1_marca" & y == "colesterol"
+local n1 = _N + 1
+set obs `n1'
+replace ola_ = 2009 in `n1'
+replace b = 0 in `n1'
+replace lo = 0 in `n1'
+replace hi = 0 in `n1'
+sort ola_
+twoway (rcap lo hi ola_ if ola_ < 2009, lcolor(navy)) (scatter b ola_ if ola_ < 2009, mcolor(navy)) (scatter b ola_ if ola_ == 2009, mcolor(white) mlcolor(navy)) (rcap lo hi ola_ if ola_ > 2009, lcolor(maroon)) (scatter b ola_ if ola_ > 2009, mcolor(maroon)) (line b ola_, lcolor(gs10)), ///
+       yline(0, lcolor(black)) xline(2009, lpattern(dash) lcolor(black)) xlabel(2005 2009 2013 2018) xscale(range(2004 2019)) ///
+       legend(order(2 "Pre (2005)" 3 "Base 2009" 5 "Contra 2009") rows(1) position(6)) xtitle("Ola") ytitle("Cambio de la brecha (exposicion 0 a 1)") title("Solo marca INDEC: Colesterol medido (placebo)") graphregion(color(white))
+graph export "ENFR/10_graf_es09_marca_colesterol.png", replace width(1200)
+use `es', clear
+keep if spec == "B2_solo_R23" & y == "presion"
+local n1 = _N + 1
+set obs `n1'
+replace ola_ = 2009 in `n1'
+replace b = 0 in `n1'
+replace lo = 0 in `n1'
+replace hi = 0 in `n1'
+sort ola_
+twoway (rcap lo hi ola_ if ola_ < 2009, lcolor(navy)) (scatter b ola_ if ola_ < 2009, mcolor(navy)) (scatter b ola_ if ola_ == 2009, mcolor(white) mlcolor(navy)) (rcap lo hi ola_ if ola_ > 2009, lcolor(maroon)) (scatter b ola_ if ola_ > 2009, mcolor(maroon)) (line b ola_, lcolor(gs10)), ///
+       yline(0, lcolor(black)) xline(2009, lpattern(dash) lcolor(black)) xlabel(2005 2009 2013 2018) xscale(range(2004 2019)) ///
+       legend(order(2 "Pre (2005)" 3 "Base 2009" 5 "Contra 2009") rows(1) position(6)) xtitle("Ola") ytitle("Cambio de la brecha (exposicion 0 a 1)") title("Solo R2/R3 (sin marca): Medicion de presion") graphregion(color(white))
+graph export "ENFR/10_graf_es09_r23_presion.png", replace width(1200)
+use `es', clear
+keep if spec == "B2_solo_R23" & y == "hta_dx"
+local n1 = _N + 1
+set obs `n1'
+replace ola_ = 2009 in `n1'
+replace b = 0 in `n1'
+replace lo = 0 in `n1'
+replace hi = 0 in `n1'
+sort ola_
+twoway (rcap lo hi ola_ if ola_ < 2009, lcolor(navy)) (scatter b ola_ if ola_ < 2009, mcolor(navy)) (scatter b ola_ if ola_ == 2009, mcolor(white) mlcolor(navy)) (rcap lo hi ola_ if ola_ > 2009, lcolor(maroon)) (scatter b ola_ if ola_ > 2009, mcolor(maroon)) (line b ola_, lcolor(gs10)), ///
+       yline(0, lcolor(black)) xline(2009, lpattern(dash) lcolor(black)) xlabel(2005 2009 2013 2018) xscale(range(2004 2019)) ///
+       legend(order(2 "Pre (2005)" 3 "Base 2009" 5 "Contra 2009") rows(1) position(6)) xtitle("Ola") ytitle("Cambio de la brecha (exposicion 0 a 1)") title("Solo R2/R3 (sin marca): Diagnostico de HTA") graphregion(color(white))
+graph export "ENFR/10_graf_es09_r23_hta_dx.png", replace width(1200)
+use `es', clear
+keep if spec == "B2_solo_R23" & y == "trat_hiper_inc"
+local n1 = _N + 1
+set obs `n1'
+replace ola_ = 2009 in `n1'
+replace b = 0 in `n1'
+replace lo = 0 in `n1'
+replace hi = 0 in `n1'
+sort ola_
+twoway (rcap lo hi ola_ if ola_ < 2009, lcolor(navy)) (scatter b ola_ if ola_ < 2009, mcolor(navy)) (scatter b ola_ if ola_ == 2009, mcolor(white) mlcolor(navy)) (rcap lo hi ola_ if ola_ > 2009, lcolor(maroon)) (scatter b ola_ if ola_ > 2009, mcolor(maroon)) (line b ola_, lcolor(gs10)), ///
+       yline(0, lcolor(black)) xline(2009, lpattern(dash) lcolor(black)) xlabel(2005 2009 2013 2018) xscale(range(2004 2019)) ///
+       legend(order(2 "Pre (2005)" 3 "Base 2009" 5 "Contra 2009") rows(1) position(6)) xtitle("Ola") ytitle("Cambio de la brecha (exposicion 0 a 1)") title("Solo R2/R3 (sin marca): Tratamiento de HTA (incondicional)") graphregion(color(white))
+graph export "ENFR/10_graf_es09_r23_trat_hiper_inc.png", replace width(1200)
+use `es', clear
+keep if spec == "B2_solo_R23" & y == "trat_diab"
+local n1 = _N + 1
+set obs `n1'
+replace ola_ = 2009 in `n1'
+replace b = 0 in `n1'
+replace lo = 0 in `n1'
+replace hi = 0 in `n1'
+sort ola_
+twoway (rcap lo hi ola_ if ola_ < 2009, lcolor(navy)) (scatter b ola_ if ola_ < 2009, mcolor(navy)) (scatter b ola_ if ola_ == 2009, mcolor(white) mlcolor(navy)) (rcap lo hi ola_ if ola_ > 2009, lcolor(maroon)) (scatter b ola_ if ola_ > 2009, mcolor(maroon)) (line b ola_, lcolor(gs10)), ///
+       yline(0, lcolor(black)) xline(2009, lpattern(dash) lcolor(black)) xlabel(2005 2009 2013 2018) xscale(range(2004 2019)) ///
+       legend(order(2 "Pre (2005)" 3 "Base 2009" 5 "Contra 2009") rows(1) position(6)) xtitle("Ola") ytitle("Cambio de la brecha (exposicion 0 a 1)") title("Solo R2/R3 (sin marca): Tratamiento de diabetes (condicionado)") graphregion(color(white))
+graph export "ENFR/10_graf_es09_r23_trat_diab.png", replace width(1200)
+use `es', clear
+keep if spec == "B2_solo_R23" & y == "colesterol"
+local n1 = _N + 1
+set obs `n1'
+replace ola_ = 2009 in `n1'
+replace b = 0 in `n1'
+replace lo = 0 in `n1'
+replace hi = 0 in `n1'
+sort ola_
+twoway (rcap lo hi ola_ if ola_ < 2009, lcolor(navy)) (scatter b ola_ if ola_ < 2009, mcolor(navy)) (scatter b ola_ if ola_ == 2009, mcolor(white) mlcolor(navy)) (rcap lo hi ola_ if ola_ > 2009, lcolor(maroon)) (scatter b ola_ if ola_ > 2009, mcolor(maroon)) (line b ola_, lcolor(gs10)), ///
+       yline(0, lcolor(black)) xline(2009, lpattern(dash) lcolor(black)) xlabel(2005 2009 2013 2018) xscale(range(2004 2019)) ///
+       legend(order(2 "Pre (2005)" 3 "Base 2009" 5 "Contra 2009") rows(1) position(6)) xtitle("Ola") ytitle("Cambio de la brecha (exposicion 0 a 1)") title("Solo R2/R3 (sin marca): Colesterol medido (placebo)") graphregion(color(white))
+graph export "ENFR/10_graf_es09_r23_colesterol.png", replace width(1200)
 
 log close
