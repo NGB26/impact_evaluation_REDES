@@ -157,6 +157,8 @@ gen ingreso = .
 replace ingreso = 1 if inrange(rangoing, 0, 9)
 replace ingreso = 2 if inrange(rangoing, 10, 12)
 replace ingreso = 3 if inrange(rangoing, 13, 17)
+* inc_ord (09_did_redes1_redes2.do): rango ordinal 1-17 en 2009, base de los quintiles dentro de cada ola
+gen inc_ord = rangoing if inrange(rangoing, 1, 17)
 
 gen nbi = .
 replace nbi = 1 if nbi_t > 0
@@ -231,7 +233,7 @@ gen colon_rastreo = .   // no se relevo en esta ola
 
 keep id year etapa1 provincia pob_urb agl_urb region ponderador ingreso nbi cobertura ///
      sexo edad secundario laboral mala_salud acceso presion hipertenso trat_hiper ///
-     colesterol trat_col glucemia trat_diab mamografia papanicolaou colon_rastreo hta_dx trat_hiper_inc dm_dx trat_diab_inc glucemia_1a
+     colesterol trat_col glucemia trat_diab mamografia papanicolaou colon_rastreo hta_dx trat_hiper_inc dm_dx trat_diab_inc glucemia_1a inc_ord
 destring id ponderador, replace
 recast double id ponderador
 save "ENFR/enfr_2009_clean", replace
@@ -260,6 +262,8 @@ gen ingreso = .
 replace ingreso = 1 if inrange(rango_ingreso, 0, 8)
 replace ingreso = 2 if inrange(rango_ingreso, 9, 12)
 replace ingreso = 3 if inrange(rango_ingreso, 13, 17)
+* inc_ord (09_did_redes1_redes2.do): rango ordinal 1-17 en 2013, base de los quintiles dentro de cada ola
+gen inc_ord = rango_ingreso if inrange(rango_ingreso, 1, 17)
 
 * NBI no esta en la encuesta 2013
 gen nbi = .
@@ -340,7 +344,7 @@ replace colon_rastreo = 0 if edad >= 50 & bicc01_01 == 2 & bicc01_02 == 2 & bicc
 
 keep id year etapa1 provincia region pob_urb agl_urb ponderador ingreso nbi cobertura ///
      sexo edad secundario laboral mala_salud acceso presion hipertenso trat_hiper ///
-     colesterol trat_col glucemia diabetes trat_diab mamografia papanicolaou colon_rastreo hta_dx trat_hiper_inc dm_dx trat_diab_inc glucemia_1a
+     colesterol trat_col glucemia diabetes trat_diab mamografia papanicolaou colon_rastreo hta_dx trat_hiper_inc dm_dx trat_diab_inc glucemia_1a inc_ord
 destring id ponderador, replace
 recast double id ponderador
 save "ENFR/enfr_2013_clean", replace
@@ -365,6 +369,8 @@ gen ingreso = .
 replace ingreso = 1 if inrange(rango_ingreso, 0, 8)
 replace ingreso = 2 if inrange(rango_ingreso, 9, 12)
 replace ingreso = 3 if inrange(rango_ingreso, 13, 17)
+* inc_ord (09_did_redes1_redes2.do): monto mensual del hogar en 2018, base de los quintiles dentro de cada ola
+gen inc_ord = bhih01 if bhih01 > 0 & !missing(bhih01)
 
 gen nbi = .
 
@@ -448,7 +454,7 @@ replace colon_rastreo = 1 if edad >= 50 & (bicc01_01 == 1 | bicc01_02 == 1 | bic
 replace colon_rastreo = 0 if edad >= 50 & bicc01_01 == 2 & bicc01_02 == 2 & bicc01_03 == 2
 
 keep id year provincia region ponderador ingreso nbi cobertura sexo edad secundario ///
-     laboral mala_salud presion hipertenso trat_hiper colesterol trat_col glucemia trat_diab mamografia papanicolaou colon_rastreo hta_dx trat_hiper_inc dm_dx trat_diab_inc glucemia_1a
+     laboral mala_salud presion hipertenso trat_hiper colesterol trat_col glucemia trat_diab mamografia papanicolaou colon_rastreo hta_dx trat_hiper_inc dm_dx trat_diab_inc glucemia_1a inc_ord
 destring id ponderador, replace
 recast double id ponderador
 save "ENFR/enfr_2018_clean", replace
