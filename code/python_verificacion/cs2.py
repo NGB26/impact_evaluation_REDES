@@ -14,7 +14,7 @@ def drdid_rc1(y,post,D,X,w):
     e_tp=m(wtp,y-mu); e_tq=m(wtq,y-mu); e_cp=m(wcp,y-mu); e_cq=m(wcq,y-mu)
     dm=mu_post-mu_pre
     e_d=m(wd,dm); e_dt1=m(wdt1,dm); e_dt0=m(wdt0,dm)
-    return (e_tq-e_tp)-(e_cq-e_cp)+(e_d-e_dt1)-(e_d-e_dt0)
+    return (e_tq-e_tp)-(e_cq-e_cp)   # rc1 sin el termino de correccion (e_d-e_dt1)-(e_d-e_dt0), que no pertenece a rc1 (corregido 2026-12-29)
 def attgt(d,y,xcols,t="time",g="gvar",w="_w",never=0):
     d=d.dropna(subset=[y]+list(xcols))
     ts=sorted(d[t].unique()); gs=sorted(x for x in d[g].unique() if x!=never); rows=[]
