@@ -49,7 +49,7 @@ pd.DataFrame(rows).round(4).to_csv(D+'figuras/tendencias_outcomes_18.csv',index=
 V=pd.read_csv(D+'figuras/res_v3_todo.csv'); W=pd.read_csv(D+'figuras/res_v4_dr.csv')
 st=lambda p:'***' if p<.01 else '**' if p<.05 else '*' if p<.1 else ''
 V=V[(V.grupo=='primario')&V['pop'].isin(['pub','ddd'])]; V['v']=V.apply(lambda r:f"{r.b:+.3f}{st(r.p_wcb)} ({r.se:.3f})",axis=1)
-W['v']=W.apply(lambda r:f"{r.b:+.3f} ({r.se:.3f})",axis=1); W['est']=W.est.str.replace('-','_')
+W=W[W.y.isin(['presion','hta_dx','trat_hiper_inc','glucemia_1a'])].copy(); W['v']=W.apply(lambda r:f"{r.b:+.3f} ({r.se:.3f})",axis=1); W['est']=W.est.str.replace('-','_')
 V2=V.rename(columns={'est':'est'})[['edad','cid','y','est','v']]; W2=W[['edad','cid','y','est','v']]
 A=pd.concat([V2,W2]); T=A.pivot_table(index=['edad','cid','y'],columns='est',values='v',aggfunc='first')
 cols=[c for c in ['X0','X1','X2','IPW','IPW+X1','DR_X0','DR_X1','DR_X2','DDD-X0','DDD-X1'] if c in T.columns]; T=T[cols]
