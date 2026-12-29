@@ -1,7 +1,7 @@
 import sys
 src=open('rep/flag_rob.py').read(); head=src[:src.index("Ys=[")].replace("PART=sys.argv[1]; B=int(sys.argv[2])","PART='V'; B=int(sys.argv[1])")
 exec(head)
-Ys=['presion','hta_dx','trat_hiper_inc','colesterol']
+Ys=['presion','hta_dx','trat_hiper_inc','trat_diab','colesterol']
 R=[]; E=18
 z0=d[d.edad>=E].copy()
 for a,b_ in ((2005,2009),(2009,2013),(2013,2018)):
