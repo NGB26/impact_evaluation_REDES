@@ -1,0 +1,145 @@
+y,grupo,pesos,year,media,lo,hi,n
+presion,plan 0,observados,2009,0.5783,0.5542,0.6429,2509
+presion,plan 0,observados,2013,0.6006,0.52,0.6369,1482
+presion,plan 0,observados,2018,0.5938,0.5371,0.616,1864
+presion,R1,observados,2009,0.6032,0.5902,0.6217,4695
+presion,R1,observados,2013,0.615,0.5729,0.6323,3952
+presion,R1,observados,2018,0.5884,0.5731,0.6207,3080
+presion,R2,observados,2009,0.6001,0.5541,0.6196,2311
+presion,R2,observados,2013,0.6355,0.5626,0.698,1973
+presion,R2,observados,2018,0.6333,0.5699,0.6665,2051
+presion,R3,observados,2009,0.593,0.5559,0.6094,1431
+presion,R3,observados,2013,0.5751,0.5392,0.6011,2045
+presion,R3,observados,2018,0.6256,0.5727,0.6645,1792
+presion,plan 0,provinciales fijos 2009,2009,0.5778,0.5539,0.6386,2509
+presion,plan 0,provinciales fijos 2009,2013,0.6001,0.5064,0.6372,1482
+presion,plan 0,provinciales fijos 2009,2018,0.5991,0.5548,0.6174,1864
+presion,R1,provinciales fijos 2009,2009,0.6029,0.5874,0.6244,4695
+presion,R1,provinciales fijos 2009,2013,0.6112,0.5742,0.6302,3952
+presion,R1,provinciales fijos 2009,2018,0.5871,0.5697,0.6217,3080
+hta_dx,plan 0,observados,2009,0.1369,0.1223,0.1774,2528
+hta_dx,plan 0,observados,2013,0.1389,0.115,0.1883,1494
+hta_dx,plan 0,observados,2018,0.1534,0.1118,0.1688,1868
+hta_dx,R1,observados,2009,0.1685,0.1514,0.1855,4730
+hta_dx,R1,observados,2013,0.1695,0.1458,0.1884,3950
+hta_dx,R1,observados,2018,0.1575,0.1252,0.1737,3073
+hta_dx,R2,observados,2009,0.1703,0.1442,0.1859,2319
+hta_dx,R2,observados,2013,0.1545,0.1129,0.1803,1979
+hta_dx,R2,observados,2018,0.1504,0.114,0.1737,2062
+hta_dx,R3,observados,2009,0.175,0.1347,0.193,1438
+hta_dx,R3,observados,2013,0.1771,0.1295,0.1932,2062
+hta_dx,R3,observados,2018,0.1338,0.122,0.1692,1803
+hta_dx,plan 0,provinciales fijos 2009,2009,0.1368,0.1226,0.1757,2528
+hta_dx,plan 0,provinciales fijos 2009,2013,0.1266,0.1121,0.1671,1494
+hta_dx,plan 0,provinciales fijos 2009,2018,0.1481,0.0998,0.1642,1868
+hta_dx,R1,provinciales fijos 2009,2009,0.1684,0.1518,0.1843,4730
+hta_dx,R1,provinciales fijos 2009,2013,0.1687,0.1441,0.1876,3950
+hta_dx,R1,provinciales fijos 2009,2018,0.1549,0.126,0.1717,3073
+trat_hiper_inc,plan 0,observados,2009,0.0622,0.0518,0.0897,2528
+trat_hiper_inc,plan 0,observados,2013,0.0493,0.0432,0.0613,1494
+trat_hiper_inc,plan 0,observados,2018,0.0455,0.0379,0.0675,1868
+trat_hiper_inc,R1,observados,2009,0.0732,0.0528,0.0842,4730
+trat_hiper_inc,R1,observados,2013,0.0865,0.0638,0.0954,3950
+trat_hiper_inc,R1,observados,2018,0.0517,0.047,0.0616,3073
+trat_hiper_inc,R2,observados,2009,0.0717,0.0591,0.0823,2319
+trat_hiper_inc,R2,observados,2013,0.0713,0.0535,0.0825,1979
+trat_hiper_inc,R2,observados,2018,0.0612,0.0496,0.0769,2062
+trat_hiper_inc,R3,observados,2009,0.0769,0.0575,0.0938,1438
+trat_hiper_inc,R3,observados,2013,0.0809,0.0605,0.0865,2062
+trat_hiper_inc,R3,observados,2018,0.0563,0.0458,0.0896,1803
+trat_hiper_inc,plan 0,provinciales fijos 2009,2009,0.0621,0.0515,0.0894,2528
+trat_hiper_inc,plan 0,provinciales fijos 2009,2013,0.0471,0.0393,0.0559,1494
+trat_hiper_inc,plan 0,provinciales fijos 2009,2018,0.0408,0.0361,0.061,1868
+trat_hiper_inc,R1,provinciales fijos 2009,2009,0.0732,0.0549,0.0832,4730
+trat_hiper_inc,R1,provinciales fijos 2009,2013,0.0843,0.061,0.094,3950
+trat_hiper_inc,R1,provinciales fijos 2009,2018,0.052,0.0473,0.0625,3073
+glucemia_1a,plan 0,observados,2009,0.3379,0.2603,0.362,2474
+glucemia_1a,plan 0,observados,2013,0.3544,0.3039,0.3803,1464
+glucemia_1a,plan 0,observados,2018,0.3572,0.2642,0.3934,1827
+glucemia_1a,R1,observados,2009,0.3613,0.3239,0.3841,4633
+glucemia_1a,R1,observados,2013,0.3757,0.3515,0.3951,3876
+glucemia_1a,R1,observados,2018,0.3368,0.3153,0.3673,2968
+glucemia_1a,R2,observados,2009,0.3747,0.3051,0.4149,2241
+glucemia_1a,R2,observados,2013,0.3638,0.3236,0.4134,1923
+glucemia_1a,R2,observados,2018,0.3646,0.3023,0.4443,1976
+glucemia_1a,R3,observados,2009,0.3703,0.2912,0.3944,1402
+glucemia_1a,R3,observados,2013,0.3494,0.3045,0.3922,1969
+glucemia_1a,R3,observados,2018,0.4171,0.3134,0.4467,1758
+glucemia_1a,plan 0,provinciales fijos 2009,2009,0.3386,0.2663,0.3629,2474
+glucemia_1a,plan 0,provinciales fijos 2009,2013,0.3549,0.3023,0.3812,1464
+glucemia_1a,plan 0,provinciales fijos 2009,2018,0.3436,0.2494,0.3844,1827
+glucemia_1a,R1,provinciales fijos 2009,2009,0.362,0.3261,0.3832,4633
+glucemia_1a,R1,provinciales fijos 2009,2013,0.3746,0.3536,0.3981,3876
+glucemia_1a,R1,provinciales fijos 2009,2018,0.3355,0.31,0.3612,2968
+trat_hiper,plan 0,observados,2009,0.4414,0.3995,0.5214,414
+trat_hiper,plan 0,observados,2013,0.3543,0.2472,0.4243,229
+trat_hiper,plan 0,observados,2018,0.2935,0.2286,0.4691,329
+trat_hiper,R1,observados,2009,0.4193,0.3165,0.4624,840
+trat_hiper,R1,observados,2013,0.5043,0.3965,0.5604,679
+trat_hiper,R1,observados,2018,0.3202,0.2856,0.4082,534
+trat_hiper,R2,observados,2009,0.4156,0.3612,0.4863,401
+trat_hiper,R2,observados,2013,0.4526,0.4066,0.5221,336
+trat_hiper,R2,observados,2018,0.4014,0.3368,0.4854,324
+trat_hiper,R3,observados,2009,0.4373,0.3931,0.5371,262
+trat_hiper,R3,observados,2013,0.4564,0.4243,0.5442,344
+trat_hiper,R3,observados,2018,0.42,0.347,0.5846,283
+trat_hiper,plan 0,provinciales fijos 2009,2009,0.4315,0.3983,0.5176,414
+trat_hiper,plan 0,provinciales fijos 2009,2013,0.3819,0.2787,0.4175,229
+trat_hiper,plan 0,provinciales fijos 2009,2018,0.2899,0.2308,0.4707,329
+trat_hiper,R1,provinciales fijos 2009,2009,0.4168,0.3239,0.4596,840
+trat_hiper,R1,provinciales fijos 2009,2013,0.4969,0.3942,0.559,679
+trat_hiper,R1,provinciales fijos 2009,2018,0.3412,0.2979,0.4272,534
+dm_dx,plan 0,observados,2009,0.067,0.0614,0.084,2527
+dm_dx,plan 0,observados,2013,0.0588,0.0366,0.081,1502
+dm_dx,plan 0,observados,2018,0.0766,0.0679,0.0957,1884
+dm_dx,R1,observados,2009,0.0817,0.0715,0.089,4736
+dm_dx,R1,observados,2013,0.0772,0.0656,0.1023,3976
+dm_dx,R1,observados,2018,0.1135,0.0886,0.1249,3091
+dm_dx,R2,observados,2009,0.0749,0.0556,0.0987,2327
+dm_dx,R2,observados,2013,0.0599,0.0465,0.0722,1981
+dm_dx,R2,observados,2018,0.1074,0.0834,0.139,2059
+dm_dx,R3,observados,2009,0.0761,0.0593,0.0828,1445
+dm_dx,R3,observados,2013,0.0809,0.0737,0.0887,2056
+dm_dx,R3,observados,2018,0.1322,0.0901,0.1444,1803
+dm_dx,plan 0,provinciales fijos 2009,2009,0.067,0.0615,0.0833,2527
+dm_dx,plan 0,provinciales fijos 2009,2013,0.0561,0.0313,0.0741,1502
+dm_dx,plan 0,provinciales fijos 2009,2018,0.0736,0.0606,0.091,1884
+dm_dx,R1,provinciales fijos 2009,2009,0.0816,0.0722,0.0897,4736
+dm_dx,R1,provinciales fijos 2009,2013,0.0788,0.0659,0.1028,3976
+dm_dx,R1,provinciales fijos 2009,2018,0.1113,0.0849,0.1251,3091
+trat_diab_inc,plan 0,observados,2009,0.0192,0.0165,0.026,2527
+trat_diab_inc,plan 0,observados,2013,0.0129,0.0077,0.0283,1502
+trat_diab_inc,plan 0,observados,2018,0.0244,0.0207,0.0367,1884
+trat_diab_inc,R1,observados,2009,0.0268,0.0198,0.0313,4736
+trat_diab_inc,R1,observados,2013,0.0297,0.0261,0.0364,3976
+trat_diab_inc,R1,observados,2018,0.0428,0.0283,0.0516,3091
+trat_diab_inc,R2,observados,2009,0.0266,0.0155,0.0414,2327
+trat_diab_inc,R2,observados,2013,0.0212,0.0159,0.0285,1981
+trat_diab_inc,R2,observados,2018,0.0257,0.0145,0.0418,2059
+trat_diab_inc,R3,observados,2009,0.0272,0.0167,0.0335,1445
+trat_diab_inc,R3,observados,2013,0.0347,0.0198,0.0399,2056
+trat_diab_inc,R3,observados,2018,0.0485,0.0264,0.0671,1803
+trat_diab_inc,plan 0,provinciales fijos 2009,2009,0.0192,0.0164,0.0261,2527
+trat_diab_inc,plan 0,provinciales fijos 2009,2013,0.0111,0.007,0.0278,1502
+trat_diab_inc,plan 0,provinciales fijos 2009,2018,0.022,0.0191,0.0309,1884
+trat_diab_inc,R1,provinciales fijos 2009,2009,0.0268,0.0194,0.0311,4736
+trat_diab_inc,R1,provinciales fijos 2009,2013,0.0299,0.0257,0.0366,3976
+trat_diab_inc,R1,provinciales fijos 2009,2018,0.0419,0.0274,0.0508,3091
+colesterol,plan 0,observados,2009,0.2747,0.2166,0.2966,2505
+colesterol,plan 0,observados,2013,0.2821,0.2113,0.3062,1479
+colesterol,plan 0,observados,2018,0.2599,0.2121,0.2829,1855
+colesterol,R1,observados,2009,0.2977,0.246,0.3239,4676
+colesterol,R1,observados,2013,0.2843,0.2574,0.2971,3922
+colesterol,R1,observados,2018,0.2766,0.2449,0.2882,3032
+colesterol,R2,observados,2009,0.296,0.2497,0.3387,2283
+colesterol,R2,observados,2013,0.268,0.2157,0.3238,1955
+colesterol,R2,observados,2018,0.2942,0.2316,0.3745,2020
+colesterol,R3,observados,2009,0.2828,0.2416,0.2932,1424
+colesterol,R3,observados,2013,0.2879,0.2203,0.3077,2032
+colesterol,R3,observados,2018,0.3247,0.2507,0.3448,1774
+colesterol,plan 0,provinciales fijos 2009,2009,0.275,0.2152,0.2975,2505
+colesterol,plan 0,provinciales fijos 2009,2013,0.2745,0.1741,0.3065,1479
+colesterol,plan 0,provinciales fijos 2009,2018,0.2617,0.1968,0.2993,1855
+colesterol,R1,provinciales fijos 2009,2009,0.2981,0.2462,0.3235,4676
+colesterol,R1,provinciales fijos 2009,2013,0.2828,0.2593,0.2956,3922
+colesterol,R1,provinciales fijos 2009,2018,0.2739,0.2407,0.2899,3032

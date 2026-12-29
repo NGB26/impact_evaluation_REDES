@@ -1,0 +1,41 @@
+spec,y,label,e,att,se,lo,hi
+A,presion,Medición de presión,-2,-0.0309,0.0246,-0.0791,0.0173
+A,presion,Medición de presión,-1,-0.0108,0.0233,-0.0564,0.0348
+A,presion,Medición de presión,0,0.0587,0.0213,0.017,0.1004
+A,presion,Medición de presión,1,-0.0342,0.0568,-0.1457,0.0772
+A,trat_hiper,Tratamiento de hipertensión,-2,0.0198,0.0581,-0.0941,0.1338
+A,trat_hiper,Tratamiento de hipertensión,-1,-0.0354,0.0414,-0.1166,0.0457
+A,trat_hiper,Tratamiento de hipertensión,0,0.0873,0.0404,0.0081,0.1665
+A,trat_hiper,Tratamiento de hipertensión,1,0.1202,0.0752,-0.0272,0.2675
+A,glucemia,Medición de glucemia,-2,0.0037,0.0279,-0.051,0.0584
+A,glucemia,Medición de glucemia,-1,-0.0314,0.0231,-0.0766,0.0139
+A,glucemia,Medición de glucemia,0,0.0761,0.0266,0.0239,0.1282
+A,glucemia,Medición de glucemia,1,0.0714,0.0608,-0.0478,0.1906
+A,trat_diab,Tratamiento de diabetes (main_dofile),-2,-0.1434,0.0512,-0.2437,-0.0431
+A,trat_diab,Tratamiento de diabetes (main_dofile),-1,0.158,0.062,0.0365,0.2794
+A,trat_diab,Tratamiento de diabetes (main_dofile),0,0.0001,0.0426,-0.0834,0.0836
+A,trat_diab,Tratamiento de diabetes (main_dofile),1,-0.0468,0.1371,-0.3154,0.2219
+A,trat_diab_corr,Tratamiento de diabetes (2018 corregido),-2,-0.1434,0.0512,-0.2437,-0.0431
+A,trat_diab_corr,Tratamiento de diabetes (2018 corregido),-1,0.158,0.062,0.0365,0.2794
+A,trat_diab_corr,Tratamiento de diabetes (2018 corregido),0,0.0083,0.0429,-0.0758,0.0923
+A,trat_diab_corr,Tratamiento de diabetes (2018 corregido),1,-0.1003,0.1439,-0.3823,0.1817
+B,presion,Medición de presión,-2,-0.0579,0.0358,-0.1281,0.0122
+B,presion,Medición de presión,-1,0.0138,0.0322,-0.0494,0.0769
+B,presion,Medición de presión,0,0.0822,0.0398,0.0042,0.1602
+B,presion,Medición de presión,1,-0.0084,0.1123,-0.2285,0.2117
+B,trat_hiper,Tratamiento de hipertensión,-2,-0.1591,0.1578,-0.4684,0.1503
+B,trat_hiper,Tratamiento de hipertensión,-1,-0.1397,0.1006,-0.3369,0.0575
+B,trat_hiper,Tratamiento de hipertensión,0,0.1222,0.1042,-0.082,0.3263
+B,trat_hiper,Tratamiento de hipertensión,1,0.2137,0.2257,-0.2286,0.6561
+B,glucemia,Medición de glucemia,-2,-0.0629,0.0473,-0.1556,0.0298
+B,glucemia,Medición de glucemia,-1,-0.0736,0.0543,-0.18,0.0328
+B,glucemia,Medición de glucemia,0,0.0979,0.0348,0.0297,0.1661
+B,glucemia,Medición de glucemia,1,0.0797,0.1047,-0.1256,0.2849
+B,trat_diab,Tratamiento de diabetes (main_dofile),-2,-0.0045,0.0991,-0.1986,0.1897
+B,trat_diab,Tratamiento de diabetes (main_dofile),-1,0.1416,0.1058,-0.0658,0.3491
+B,trat_diab,Tratamiento de diabetes (main_dofile),0,-0.0261,0.1122,-0.2461,0.1938
+B,trat_diab,Tratamiento de diabetes (main_dofile),1,-0.0446,0.1411,-0.3212,0.232
+B,trat_diab_corr,Tratamiento de diabetes (2018 corregido),-2,-0.0045,0.0991,-0.1986,0.1897
+B,trat_diab_corr,Tratamiento de diabetes (2018 corregido),-1,0.1416,0.1058,-0.0658,0.3491
+B,trat_diab_corr,Tratamiento de diabetes (2018 corregido),0,-0.0128,0.1237,-0.2552,0.2295
+B,trat_diab_corr,Tratamiento de diabetes (2018 corregido),1,0.1822,0.2596,-0.3266,0.6911

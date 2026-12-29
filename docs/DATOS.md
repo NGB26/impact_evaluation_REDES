@@ -22,8 +22,7 @@
 
 ## Pendientes de verificación
 - `plan_redes` es la etapa fija de la localidad (decisión 2026-12-21, de N. García Balus). Verificado con `tab year plan_redes, row`: dentro de cada provincia la estructura de etapas se mantiene relativamente constante entre olas, con diferencias leves por posibles cambios en el muestreo (comentario de N. García Balus en el PR #4).
-- `trat_diab` cambia de definición entre 2009/2013 (solo `bidi04_01`) y 2018 (`bidi04_01` o `bidi04_03`); en 2018 el `replace ... = 0` va después del `= 1` y deja en 0 a quien responde sí a un ítem y no al otro. Revisar contra el cuestionario 2018 (detectado en la revisión del 2026-12-22, no verificado).
-- `biha05_02` en 2018: confirmar contra el cuestionario que es el ítem de fármacos de hipertensión (en 2009/2013 es `biha05_01`).
+- `trat_diab` y `biha05_02` de 2018: verificados contra el manual 2018 y corregidos el 2026-12-24 (ver DECISIONES.md); hay que volver a correr 01 a 04.
 - Cómo se une `cobertura_redes` 2005 con `plan_redes` de las demás olas.
 - `cobertura_redes` 2009 y 2013 ya no se incorporan a la base unificada.
 - Fechas de ingreso a REDES: el Excel no trae fecha para Formosa etapa 3 ni Tierra del Fuego etapa 1. Para Tierra del Fuego el do-file de Ferrante/`main_dofile.do` usaba 2015 (Anuario REDES 2015), y el Excel da etapa 2 en 2017-04-20.
@@ -32,3 +31,10 @@
 
 ## Cronología del programa
 Redes 1 desde 2010 (Tucumán, Chubut, Jujuy, Santiago del Estero, Formosa, Misiones, Neuquén, Río Negro; más provincias en 2011 y 2013). Redes 2 desde fines de 2014/2015. Redes 3 (préstamo 3772/OC-AR) desde mayo/junio de 2017.
+
+## Muestreo de la ENFR (de los documentos de base usuario INDEC 2005, 2009, 2013 y 2018)
+- Ningun documento lista las localidades muestreadas ni da nombres de las unidades primarias. Solo describen el diseno: polietapico, 4 etapas (UPS/aglomeracion, radios censales, viviendas, persona por tabla de Kish), poblacion de localidades de 5.000 o mas habitantes, dominios por provincia (25 jurisdicciones), seis regiones, tamano de localidad y los aglomerados grandes.
+- **2005**: Marco de Muestreo Nacional Urbano; 114 aglomeraciones de 420 del universo (44 incorporadas de facto: ciudades de 100.000 o mas); minimo 12 radios censales por unidad primaria. **2009**: MMNV; 166 aglomeraciones (72 de facto); la primera etapa son departamentos o partidos; Buenos Aires subio de 4.998 a 9.134 viviendas. **2013**: UPS = aglomerados censales (los grandes con probabilidad 1, el resto proporcional a la poblacion), 46.555 viviendas. **2018**: el manual remite a la Nota tecnica N.2 de INDEC (no esta en el repo) y no describe el diseno.
+- Identificadores en las bases (no hay diccionario codigo -> nombre): 2005 `nuevaarea` (826 areas; en 01 se renombra `etapa1`); 2009 `etapa1` (152 UPS) y `agl_urb` (8); 2013 `cod_etapa_1` (206 UPS), `cod_etapa_2` (411) y `cod_etapa_3`; 2018 solo `aglomerado`, `tamanio_aglomerado`, `localidades_150` y `submuestra` (sin `etapa1`).
+- En la base analitica el codigo de UPS (provincia x `etapa1`) no se repite entre provincias. `plan_redes` es mixto dentro de la UPS en 39 de 152 UPS en 2009 (alrededor de la mitad de las observaciones) y en 17 de 206 en 2013 (alrededor de 38%); no hay codigos comunes entre 2009 y 2013 (el 01 reescala los codigos de forma distinta por ola), asi que las UPS no se pueden seguir entre olas sin una concordancia de INDEC.
+- Pendiente: pedir a INDEC la concordancia codigo de UPS -> localidad o departamento por ola, y `plan_redes` de 2005; la UPS seria el cluster natural para el error estandar.

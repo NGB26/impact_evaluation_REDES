@@ -174,7 +174,7 @@ y = efecto celda + efecto provincia×ola + β1·dosis_r1 + β2·dosis_r2 + β3·
 | 1 | Nunca REDES (`plan_redes == 0`) |
 | 2 | Cohorte 2013 (`gvar == 2013`) |
 | 3 | Cohorte 2018 (`gvar == 2018`) |
-| 4 | Pertenecen a una etapa REDES pero no ingresan hasta 2019 (`gvar == 0`): Buenos Aires, San Luis y Tierra del Fuego en etapa 3 |
+| 4 | Pertenecen a una etapa REDES pero no ingresan hasta 2019 (`gvar == 0`): Buenos Aires en etapa 3 (ingreso 2019-03) y Córdoba en etapa 2 (solo tiene observaciones en 2009); San Luis y Tierra del Fuego R3 no existen como celdas en la base |
 | 5 | Celda sin fecha de ingreso (Formosa etapa 3, Tierra del Fuego etapa 1): quedan fuera del análisis |
 
 **Por qué el 4 es un problema como control "nunca tratado":**

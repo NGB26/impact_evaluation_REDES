@@ -38,6 +38,7 @@ global root "C:/Users/NICOLASGA/OneDrive - Inter-American Development Bank Group
 cd "$root"
 
 capture mkdir "logs"
+capture log close
 log using "logs/02_cobertura_plan_redes.log", replace text
 
 tempfile c2005 c2009 c2013 p2009 p2013 p2018
@@ -181,3 +182,5 @@ save "ENFR/enfr_unificada_redes", replace
 tab cobertura_redes year ,m 
 tab plan_redes year ,m 
 
+
+capture log close

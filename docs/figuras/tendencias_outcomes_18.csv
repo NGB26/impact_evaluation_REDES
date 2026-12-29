@@ -1,0 +1,217 @@
+y,grupo,year,media,n
+presion,plan 0,2009.0,0.5783,2509.0
+presion,plan 0,2013.0,0.6006,1482.0
+presion,plan 0,2018.0,0.5938,1864.0
+presion,R1,2009.0,0.6061,4324.0
+presion,R1,2013.0,0.6241,3566.0
+presion,R1,2018.0,0.5851,2739.0
+presion,R2,2009.0,0.6002,2304.0
+presion,R2,2013.0,0.6355,1973.0
+presion,R2,2018.0,0.6333,2051.0
+presion,R3,2009.0,0.587,906.0
+presion,R3,2013.0,0.5764,1224.0
+presion,R3,2018.0,0.6266,1101.0
+presion,No tratado (plan 0),2009.0,0.5783,2509.0
+presion,No tratado (plan 0),2013.0,0.6006,1482.0
+presion,No tratado (plan 0),2018.0,0.5938,1864.0
+presion,Tratado (R1+R2+R3),2009.0,0.6027,7534.0
+presion,Tratado (R1+R2+R3),2013.0,0.6233,6763.0
+presion,Tratado (R1+R2+R3),2018.0,0.6043,5891.0
+hta_dx,plan 0,2009.0,0.1369,2528.0
+hta_dx,plan 0,2013.0,0.1389,1494.0
+hta_dx,plan 0,2018.0,0.1534,1868.0
+hta_dx,R1,2009.0,0.1678,4342.0
+hta_dx,R1,2013.0,0.173,3561.0
+hta_dx,R1,2018.0,0.1537,2734.0
+hta_dx,R2,2009.0,0.1709,2311.0
+hta_dx,R2,2013.0,0.1545,1979.0
+hta_dx,R2,2018.0,0.1504,2062.0
+hta_dx,R3,2009.0,0.161,912.0
+hta_dx,R3,2013.0,0.1468,1234.0
+hta_dx,R3,2018.0,0.1475,1108.0
+hta_dx,No tratado (plan 0),2009.0,0.1369,2528.0
+hta_dx,No tratado (plan 0),2013.0,0.1389,1494.0
+hta_dx,No tratado (plan 0),2018.0,0.1534,1868.0
+hta_dx,Tratado (R1+R2+R3),2009.0,0.1684,7565.0
+hta_dx,Tratado (R1+R2+R3),2013.0,0.1649,6774.0
+hta_dx,Tratado (R1+R2+R3),2018.0,0.152,5904.0
+trat_hiper_inc,plan 0,2009.0,0.0622,2528.0
+trat_hiper_inc,plan 0,2013.0,0.0493,1494.0
+trat_hiper_inc,plan 0,2018.0,0.0455,1868.0
+trat_hiper_inc,R1,2009.0,0.072,4342.0
+trat_hiper_inc,R1,2013.0,0.0886,3561.0
+trat_hiper_inc,R1,2018.0,0.0517,2734.0
+trat_hiper_inc,R2,2009.0,0.0719,2311.0
+trat_hiper_inc,R2,2013.0,0.0713,1979.0
+trat_hiper_inc,R2,2018.0,0.0612,2062.0
+trat_hiper_inc,R3,2009.0,0.0741,912.0
+trat_hiper_inc,R3,2013.0,0.0725,1234.0
+trat_hiper_inc,R3,2018.0,0.0676,1108.0
+trat_hiper_inc,No tratado (plan 0),2009.0,0.0622,2528.0
+trat_hiper_inc,No tratado (plan 0),2013.0,0.0493,1494.0
+trat_hiper_inc,No tratado (plan 0),2018.0,0.0455,1868.0
+trat_hiper_inc,Tratado (R1+R2+R3),2009.0,0.0721,7565.0
+trat_hiper_inc,Tratado (R1+R2+R3),2013.0,0.0819,6774.0
+trat_hiper_inc,Tratado (R1+R2+R3),2018.0,0.0562,5904.0
+glucemia_1a,plan 0,2009.0,0.3379,2474.0
+glucemia_1a,plan 0,2013.0,0.3544,1464.0
+glucemia_1a,plan 0,2018.0,0.3572,1827.0
+glucemia_1a,R1,2009.0,0.3638,4259.0
+glucemia_1a,R1,2013.0,0.3791,3502.0
+glucemia_1a,R1,2018.0,0.333,2659.0
+glucemia_1a,R2,2009.0,0.3741,2233.0
+glucemia_1a,R2,2013.0,0.3638,1923.0
+glucemia_1a,R2,2018.0,0.3646,1976.0
+glucemia_1a,R3,2009.0,0.3418,895.0
+glucemia_1a,R3,2013.0,0.376,1200.0
+glucemia_1a,R3,2018.0,0.3675,1083.0
+glucemia_1a,No tratado (plan 0),2009.0,0.3379,2474.0
+glucemia_1a,No tratado (plan 0),2013.0,0.3544,1464.0
+glucemia_1a,No tratado (plan 0),2018.0,0.3572,1827.0
+glucemia_1a,Tratado (R1+R2+R3),2009.0,0.3659,7387.0
+glucemia_1a,Tratado (R1+R2+R3),2013.0,0.3742,6625.0
+glucemia_1a,Tratado (R1+R2+R3),2018.0,0.3463,5718.0
+trat_hiper,plan 0,2009.0,0.4414,414.0
+trat_hiper,plan 0,2013.0,0.3543,229.0
+trat_hiper,plan 0,2018.0,0.2935,329.0
+trat_hiper,R1,2009.0,0.4134,768.0
+trat_hiper,R1,2013.0,0.5064,633.0
+trat_hiper,R1,2018.0,0.3279,462.0
+trat_hiper,R2,2009.0,0.4156,401.0
+trat_hiper,R2,2013.0,0.4526,336.0
+trat_hiper,R2,2018.0,0.4014,324.0
+trat_hiper,R3,2009.0,0.4596,155.0
+trat_hiper,R3,2013.0,0.494,196.0
+trat_hiper,R3,2018.0,0.4585,163.0
+trat_hiper,No tratado (plan 0),2009.0,0.4414,414.0
+trat_hiper,No tratado (plan 0),2013.0,0.3543,229.0
+trat_hiper,No tratado (plan 0),2018.0,0.2935,329.0
+trat_hiper,Tratado (R1+R2+R3),2009.0,0.4172,1324.0
+trat_hiper,Tratado (R1+R2+R3),2013.0,0.4899,1165.0
+trat_hiper,Tratado (R1+R2+R3),2018.0,0.3628,949.0
+dm_dx,plan 0,2009.0,0.067,2527.0
+dm_dx,plan 0,2013.0,0.0588,1502.0
+dm_dx,plan 0,2018.0,0.0766,1884.0
+dm_dx,R1,2009.0,0.0815,4350.0
+dm_dx,R1,2013.0,0.0781,3585.0
+dm_dx,R1,2018.0,0.1143,2749.0
+dm_dx,R2,2009.0,0.0752,2319.0
+dm_dx,R2,2013.0,0.0599,1981.0
+dm_dx,R2,2018.0,0.1074,2059.0
+dm_dx,R3,2009.0,0.0722,914.0
+dm_dx,R3,2013.0,0.0838,1232.0
+dm_dx,R3,2018.0,0.1115,1105.0
+dm_dx,No tratado (plan 0),2009.0,0.067,2527.0
+dm_dx,No tratado (plan 0),2013.0,0.0588,1502.0
+dm_dx,No tratado (plan 0),2018.0,0.0766,1884.0
+dm_dx,Tratado (R1+R2+R3),2009.0,0.0786,7583.0
+dm_dx,Tratado (R1+R2+R3),2013.0,0.073,6798.0
+dm_dx,Tratado (R1+R2+R3),2018.0,0.1118,5913.0
+trat_diab_inc,plan 0,2009.0,0.0192,2527.0
+trat_diab_inc,plan 0,2013.0,0.0129,1502.0
+trat_diab_inc,plan 0,2018.0,0.0244,1884.0
+trat_diab_inc,R1,2009.0,0.0268,4350.0
+trat_diab_inc,R1,2013.0,0.0304,3585.0
+trat_diab_inc,R1,2018.0,0.0429,2749.0
+trat_diab_inc,R2,2009.0,0.0267,2319.0
+trat_diab_inc,R2,2013.0,0.0212,1981.0
+trat_diab_inc,R2,2018.0,0.0257,2059.0
+trat_diab_inc,R3,2009.0,0.0258,914.0
+trat_diab_inc,R3,2013.0,0.0257,1232.0
+trat_diab_inc,R3,2018.0,0.0506,1105.0
+trat_diab_inc,No tratado (plan 0),2009.0,0.0192,2527.0
+trat_diab_inc,No tratado (plan 0),2013.0,0.0129,1502.0
+trat_diab_inc,No tratado (plan 0),2018.0,0.0244,1884.0
+trat_diab_inc,Tratado (R1+R2+R3),2009.0,0.0267,7583.0
+trat_diab_inc,Tratado (R1+R2+R3),2013.0,0.0272,6798.0
+trat_diab_inc,Tratado (R1+R2+R3),2018.0,0.0381,5913.0
+trat_diab,plan 0,2009.0,0.2863,193.0
+trat_diab,plan 0,2013.0,0.2196,122.0
+trat_diab,plan 0,2018.0,0.3187,194.0
+trat_diab,R1,2009.0,0.3294,363.0
+trat_diab,R1,2013.0,0.3888,286.0
+trat_diab,R1,2018.0,0.3752,297.0
+trat_diab,R2,2009.0,0.3554,188.0
+trat_diab,R2,2013.0,0.355,144.0
+trat_diab,R2,2018.0,0.2397,219.0
+trat_diab,R3,2009.0,0.357,71.0
+trat_diab,R3,2013.0,0.3069,115.0
+trat_diab,R3,2018.0,0.4541,113.0
+trat_diab,No tratado (plan 0),2009.0,0.2863,193.0
+trat_diab,No tratado (plan 0),2013.0,0.2196,122.0
+trat_diab,No tratado (plan 0),2018.0,0.3187,194.0
+trat_diab,Tratado (R1+R2+R3),2009.0,0.3402,622.0
+trat_diab,Tratado (R1+R2+R3),2013.0,0.3718,545.0
+trat_diab,Tratado (R1+R2+R3),2018.0,0.3411,629.0
+glucemia,plan 0,2009.0,0.6465,2474.0
+glucemia,plan 0,2013.0,0.6364,1464.0
+glucemia,plan 0,2018.0,0.674,1827.0
+glucemia,R1,2009.0,0.6581,4259.0
+glucemia,R1,2013.0,0.6481,3502.0
+glucemia,R1,2018.0,0.6676,2659.0
+glucemia,R2,2009.0,0.6395,2233.0
+glucemia,R2,2013.0,0.6273,1923.0
+glucemia,R2,2018.0,0.6998,1976.0
+glucemia,R3,2009.0,0.5532,895.0
+glucemia,R3,2013.0,0.6473,1200.0
+glucemia,R3,2018.0,0.6468,1083.0
+glucemia,No tratado (plan 0),2009.0,0.6465,2474.0
+glucemia,No tratado (plan 0),2013.0,0.6364,1464.0
+glucemia,No tratado (plan 0),2018.0,0.674,1827.0
+glucemia,Tratado (R1+R2+R3),2009.0,0.644,7387.0
+glucemia,Tratado (R1+R2+R3),2013.0,0.6418,6625.0
+glucemia,Tratado (R1+R2+R3),2018.0,0.6757,5718.0
+colesterol,plan 0,2009.0,0.2747,2505.0
+colesterol,plan 0,2013.0,0.2821,1479.0
+colesterol,plan 0,2018.0,0.2599,1855.0
+colesterol,R1,2009.0,0.298,4299.0
+colesterol,R1,2013.0,0.2871,3541.0
+colesterol,R1,2018.0,0.2727,2701.0
+colesterol,R2,2009.0,0.2954,2276.0
+colesterol,R2,2013.0,0.268,1955.0
+colesterol,R2,2018.0,0.2942,2020.0
+colesterol,R3,2009.0,0.257,903.0
+colesterol,R3,2013.0,0.2623,1220.0
+colesterol,R3,2018.0,0.2991,1092.0
+colesterol,No tratado (plan 0),2009.0,0.2747,2505.0
+colesterol,No tratado (plan 0),2013.0,0.2821,1479.0
+colesterol,No tratado (plan 0),2018.0,0.2599,1855.0
+colesterol,Tratado (R1+R2+R3),2009.0,0.2941,7478.0
+colesterol,Tratado (R1+R2+R3),2013.0,0.279,6716.0
+colesterol,Tratado (R1+R2+R3),2018.0,0.282,5813.0
+mamografia,plan 0,2009.0,0.3946,513.0
+mamografia,plan 0,2013.0,0.4431,291.0
+mamografia,plan 0,2018.0,0.3815,389.0
+mamografia,R1,2009.0,0.3638,848.0
+mamografia,R1,2013.0,0.4435,678.0
+mamografia,R1,2018.0,0.4586,554.0
+mamografia,R2,2009.0,0.4516,513.0
+mamografia,R2,2013.0,0.4607,400.0
+mamografia,R2,2018.0,0.4219,412.0
+mamografia,R3,2009.0,0.3405,196.0
+mamografia,R3,2013.0,0.3865,225.0
+mamografia,R3,2018.0,0.3039,210.0
+mamografia,No tratado (plan 0),2009.0,0.3946,513.0
+mamografia,No tratado (plan 0),2013.0,0.4431,291.0
+mamografia,No tratado (plan 0),2018.0,0.3815,389.0
+mamografia,Tratado (R1+R2+R3),2009.0,0.3947,1557.0
+mamografia,Tratado (R1+R2+R3),2013.0,0.4437,1303.0
+mamografia,Tratado (R1+R2+R3),2018.0,0.4331,1176.0
+papanicolaou,plan 0,2009.0,0.4948,1374.0
+papanicolaou,plan 0,2013.0,0.5475,816.0
+papanicolaou,plan 0,2018.0,0.5379,1003.0
+papanicolaou,R1,2009.0,0.5535,2338.0
+papanicolaou,R1,2013.0,0.5826,1914.0
+papanicolaou,R1,2018.0,0.5106,1506.0
+papanicolaou,R2,2009.0,0.5681,1241.0
+papanicolaou,R2,2013.0,0.5554,1042.0
+papanicolaou,R2,2018.0,0.5895,1094.0
+papanicolaou,R3,2009.0,0.4368,512.0
+papanicolaou,R3,2013.0,0.5078,650.0
+papanicolaou,R3,2018.0,0.4721,590.0
+papanicolaou,No tratado (plan 0),2009.0,0.4948,1374.0
+papanicolaou,No tratado (plan 0),2013.0,0.5475,816.0
+papanicolaou,No tratado (plan 0),2018.0,0.5379,1003.0
+papanicolaou,Tratado (R1+R2+R3),2009.0,0.5504,4091.0
+papanicolaou,Tratado (R1+R2+R3),2013.0,0.5674,3606.0
+papanicolaou,Tratado (R1+R2+R3),2018.0,0.5311,3190.0
