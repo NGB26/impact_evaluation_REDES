@@ -3,6 +3,8 @@
  Objetivo : Incorporar a la ENFR unificada:
               - cobertura_redes (2005, 2009, 2013, 2018)
               - plan_redes      (2009, 2013, 2018)
+              - redes1_prov y redes1_ferrante (identificacion de REDES 1 de
+                Ferrante, 2005, 2009 y 2013)
             Una sola columna por variable (valor de la ola de cada observacion),
             en lugar de las columnas por ola de main_dofile.do.
  Inputs   : ENFR/enfr_unificada.dta                              (01_enfr_unificada.do)
@@ -25,6 +27,12 @@
     (>=1 -> Redes, 0 -> No Redes) y se marca en cobertura_redes_src = 2.
     Es un proxy; ver docs/DECISIONES.md.
   - plan_redes no existe en 2005 (queda en missing).
+  - redes1_ferrante (analysis2005-09-13.do): marca de INDEC de cada ola == 1 y
+    provincia entre las 11 de REDES 1. Es la via para seguir a REDES 1 desde 2005.
+    No reemplaza a plan_redes como tratamiento desde 2009. La marca de 2009 es
+    otra clasificacion que la de 2005 y 2013 (docs/DECISIONES.md, 2026-12-29).
+    Queda en missing en 2018 (Ferrante no la cubre) y sin marca de INDEC
+    (Ferrante la dejaba en 0).
   - Codificacion: cobertura_redes 1 = Redes, 2 = No Redes (como en
     main_dofile.do); plan_redes 0 = No redes, 1 = R1, 2 = R2, 3 = R3
     (4 en el original se recodifica a 0).
@@ -59,6 +67,10 @@ foreach y in 2005 2009 2013 {
     recast double id
     gen int year = `y'
     drop if missing(id)
+
+    * Mismo parche de id que 01 (y que Ferrante aplica tambien al archivo de INDEC):
+    * sin esto, esa persona de 2005 queda sin marca.
+    replace id = 111116100362 if id == 6100362 & year == 2005
 
     * Mismo id-year y mismo valor: una copia. Valores en conflicto: missing.
     duplicates drop id year cobertura_redes, force
@@ -158,9 +170,35 @@ label variable cobertura_redes_src "Fuente de cobertura_redes"
 label variable plan_redes          "Plan REDES (R1/R2/R3) de la localidad en la ola"
 
 
+*--- REDES 1 segun Ferrante -------------------------------------------------
+* 11 provincias (codigos INDEC, como en analysis2005-09-13.do): Buenos Aires,
+* Corrientes, Chaco, Chubut, Formosa, Jujuy, Misiones, Neuquen,
+* Rio Negro, Santiago del Estero y Tucuman.
+gen byte redes1_prov = inlist(provincia, 6, 18, 22, 26, 34, 38, 54, 58, 62, 86, 90)
+gen byte redes1_ferrante = (cobertura_redes == 1 & redes1_prov == 1) ///
+    if inlist(year, 2005, 2009, 2013) & !missing(cobertura_redes)
+
+label define redes1_prov 0 "Resto" 1 "Provincia REDES 1"
+label values redes1_prov redes1_prov
+label define redes1_ferrante 0 "Resto" 1 "REDES 1 (Ferrante)"
+label values redes1_ferrante redes1_ferrante
+label variable redes1_prov     "Provincia de REDES 1 (lista de Ferrante)"
+label variable redes1_ferrante "REDES 1 segun Ferrante: marca INDEC de la ola x provincia R1 (2005-2013)"
+
+
 *==============================================================================
 **# 5. Controles
 *==============================================================================
+* La ENFR 2005 tiene que estar en la base y tener marca de INDEC
+quietly count if year == 2005 & redes1_ferrante == 1
+assert r(N) > 0
+
+display as text _n "Sin marca de INDEC (redes1_ferrante en missing), 2005-2013:"
+tab year if missing(redes1_ferrante) & year <= 2013
+
+display as text _n "redes1_ferrante por ola:"
+tab year redes1_ferrante, m row
+
 * plan_redes no existe en 2005
 assert missing(plan_redes) if year == 2005
 

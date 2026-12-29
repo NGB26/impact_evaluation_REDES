@@ -14,8 +14,10 @@
   - plan_redes es la etapa fija de la localidad (0 = nunca REDES, 1 a 3 = etapa).
     Una persona esta tratada (d_redes = 1) si su etapa ya habia ingresado en su
     provincia a la fecha de campo (en_redes de 03). plan_redes = 0 -> d_redes = 0.
-  - 2005 queda fuera del analisis (no hay plan_redes ni forma de mapear
-    cobertura_redes a localidades). Olas: 2009, 2013 y 2018.
+  - 2005 esta en la base (2026-12-29) pero fuera de la muestra de analisis: no hay
+    plan_redes, asi que grupo, d_redes, gvar y grupo_tipo quedan en missing y
+    d_valida = analisis = 0. ola = 0. Para seguir a REDES 1 desde 2005 usar
+    redes1_ferrante (02). El analisis principal usa 2009, 2013 y 2018.
   - Cohorte gvar = primera ola con d_redes = 1 en la celda provincia x etapa;
     0 = nunca tratada en la muestra. El tratamiento es absorbente (se verifica).
   - Celdas con etapa 1 a 3 que no ingresan hasta 2018 (ej. Buenos Aires R3):
@@ -37,16 +39,18 @@ use "ENFR/enfr_unificada_redes_loc", clear
 *==============================================================================
 * 1. Olas y celdas
 *==============================================================================
-drop if year == 2005
 recast int year
-assert inlist(year, 2009, 2013, 2018)
+assert inlist(year, 2005, 2009, 2013, 2018)
+quietly count if year == 2005
+assert r(N) > 0
+confirm variable redes1_prov redes1_ferrante      // si falla: volver a correr 02 y 03
 
 * Indice de ola (las olas no estan equiespaciadas: 4 y 5 anios)
-gen byte ola = cond(year == 2009, 1, cond(year == 2013, 2, 3))
-label variable ola "Indice de ola: 1 = 2009, 2 = 2013, 3 = 2018"
+gen byte ola = cond(year == 2005, 0, cond(year == 2009, 1, cond(year == 2013, 2, 3)))
+label variable ola "Indice de ola: 0 = 2005, 1 = 2009, 2 = 2013, 3 = 2018"
 
-display as text _n "Observaciones sin plan_redes (quedan fuera del analisis):"
-tab year if missing(plan_redes)
+display as text _n "Observaciones 2009-2018 sin plan_redes (quedan fuera del analisis):"
+tab year if missing(plan_redes) & year >= 2009
 
 * Celda provincia x etapa: tratamiento constante dentro de celda y ola
 egen int grupo = group(provincia plan_redes)
@@ -134,7 +138,9 @@ display as text _n "Tipo de grupo por etapa plan_redes (muestra de analisis)"
 tab grupo_tipo plan_redes if analisis, m
 
 display as text _n "Tratamiento por etapa y ola (muestra de analisis)"
-bysort year: tab plan_redes d_redes if analisis, row
+foreach y in 2009 2013 2018 {
+    tab plan_redes d_redes if analisis & year == `y', row
+}
 
 display as text _n "Celdas con menos de 30 observaciones en la muestra de analisis:"
 preserve
@@ -150,6 +156,13 @@ collapse (count) n = id (mean) d = d_redes, by(provincia plan_redes gvar grupo_t
 reshape wide n d, i(provincia plan_redes gvar grupo_tipo) j(year)
 export excel using "ENFR/tabla_cohortes.xlsx", firstrow(variables) replace
 restore
+
+* 2005 queda en la base sin tratamiento asignado y fuera de la muestra de analisis
+assert missing(d_redes) & missing(gvar) & missing(grupo) if year == 2005
+assert d_valida == 0 & analisis == 0 if year == 2005
+
+display as text _n "REDES 1 segun Ferrante por ola (base analitica):"
+tab year redes1_ferrante, m
 
 compress
 save "ENFR/enfr_analitica", replace
