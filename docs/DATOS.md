@@ -9,6 +9,7 @@
 - Fechas de campo: 2009 (oct–dic), 2013 (oct–dic), 2018 (24-sep a 26-nov); 2005 sin confirmar.
 
 ## Problemas conocidos (resueltos)
+- `redes1_ferrante` (en `enfr_unificada_redes.dta`, desde 02): REDES 1 según Ferrante, 2005, 2009 y 2013. La ola 2009 no es comparable con 2005 y 2013 (otra clasificación de la marca).
 - `cobertura_redes_t` es inutilizable (correlación ~-0,10 con la verdad de referencia; concordancia con `plan_redes` cercana al azar; cambia la unidad de agregación entre olas).
 - `ponderador` viene como string en Stata: `destring ponderador, replace`.
 - `year` viene como float: `recast int year` antes de `csdid`.
