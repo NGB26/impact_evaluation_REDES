@@ -24,10 +24,9 @@
    A_DDD_marca      A con triple diferencia (cobertura publica vs obra social o prepaga).
    B1_marca         Exposicion provincial = proporcion de marca (promedio 2005 y 2013),
                     event study 2005, 2013 y 2018 con base 2009: ef05 es la tendencia previa.
-   B2_marca_R23     B1 + exposicion provincial a REDES 2 y 3 (q05 q13 q18). R2/R3 no operaban
-                    en 2013: q13 es un placebo.
+   B2_solo_R23      Exposicion provincial SOLO a REDES 2 y 3 (q05 q13 q18), sin marca. R2/R3 no
+                    operaban en 2013: q13 es un placebo.
    B3_R1plan        Exposicion provincial = proporcion de REDES 1 segun plan_redes (2009-18).
-   B4_R1plan_R23    B3 + exposicion a REDES 2 y 3.
  PARTE 2 (REDES 2, aparte):
    C5 R2 vs plan_redes == 0, 2013-2018 (principal) | C6 R2 vs plan 0, 2009-2013 (placebo)
    con X0, X1, IPW (ps logit por ola, ATT, trimming > 0,95) y DDD con X0 y X1.
@@ -47,7 +46,7 @@
   - La marca de 2005 no se puede validar a nivel de area (los codigos de area no se enlazan
     entre olas). La marca de 2009 es otra clasificacion y NO se usa.
   - Requiere reghdfe, ftools y boottest (ssc install). Si falla boottest, p_wcb queda missing
-    y rc_boot lo indica. Tiempo: 410 regresiones y 662 bootstraps con 999 reps; primera corrida con $reps = 99.
+    y rc_boot lo indica. Tiempo: unas 330 regresiones y 470 bootstraps con 999 reps; primera corrida con $reps = 99.
 ==============================================================================*/
 
 clear all
@@ -581,174 +580,120 @@ post_coef `ph' R1 B1_marca 18 X1 papanicolaou ef13 `rcr'
 post_coef `ph' R1 B1_marca 18 X1 papanicolaou ef18 `rcr'
 
 *------------------------------------------------------------------------------
-* 1D. B1 + exposicion a REDES 2 y 3 (B2): q13 es placebo (R2/R3 no operaban en 2013)
+* 1D. Event study provincial SOLO con la exposicion a REDES 2 y 3, sin marca (B2): q13 = placebo (R2/R3 no operaban en 2013)
 *------------------------------------------------------------------------------
 
 * --- edad >= 18, sin covariables
 * presion
-capture quietly reghdfe presion ef05 ef13 ef18 q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe presion q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 B2_marca_R23 18 X0 presion ef05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 presion ef13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 presion ef18 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 presion q05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 presion q13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 presion q18 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 presion q05 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 presion q13 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 presion q18 `rcr'
 * hta_dx
-capture quietly reghdfe hta_dx ef05 ef13 ef18 q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe hta_dx q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 B2_marca_R23 18 X0 hta_dx ef05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 hta_dx ef13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 hta_dx ef18 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 hta_dx q05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 hta_dx q13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 hta_dx q18 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 hta_dx q05 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 hta_dx q13 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 hta_dx q18 `rcr'
 * trat_hiper_inc
-capture quietly reghdfe trat_hiper_inc ef05 ef13 ef18 q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe trat_hiper_inc q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 B2_marca_R23 18 X0 trat_hiper_inc ef05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 trat_hiper_inc ef13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 trat_hiper_inc ef18 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 trat_hiper_inc q05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 trat_hiper_inc q13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 trat_hiper_inc q18 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 trat_hiper_inc q05 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 trat_hiper_inc q13 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 trat_hiper_inc q18 `rcr'
 * glucemia
-capture quietly reghdfe glucemia ef05 ef13 ef18 q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe glucemia q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 B2_marca_R23 18 X0 glucemia ef05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 glucemia ef13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 glucemia ef18 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 glucemia q05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 glucemia q13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 glucemia q18 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 glucemia q05 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 glucemia q13 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 glucemia q18 `rcr'
 * trat_hiper
-capture quietly reghdfe trat_hiper ef05 ef13 ef18 q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe trat_hiper q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 B2_marca_R23 18 X0 trat_hiper ef05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 trat_hiper ef13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 trat_hiper ef18 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 trat_hiper q05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 trat_hiper q13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 trat_hiper q18 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 trat_hiper q05 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 trat_hiper q13 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 trat_hiper q18 `rcr'
 * trat_diab
-capture quietly reghdfe trat_diab ef05 ef13 ef18 q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe trat_diab q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 B2_marca_R23 18 X0 trat_diab ef05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 trat_diab ef13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 trat_diab ef18 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 trat_diab q05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 trat_diab q13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 trat_diab q18 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 trat_diab q05 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 trat_diab q13 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 trat_diab q18 `rcr'
 * colesterol
-capture quietly reghdfe colesterol ef05 ef13 ef18 q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe colesterol q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 B2_marca_R23 18 X0 colesterol ef05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 colesterol ef13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 colesterol ef18 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 colesterol q05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 colesterol q13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 colesterol q18 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 colesterol q05 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 colesterol q13 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 colesterol q18 `rcr'
 * mamografia
-capture quietly reghdfe mamografia ef05 ef13 ef18 q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe mamografia q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 B2_marca_R23 18 X0 mamografia ef05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 mamografia ef13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 mamografia ef18 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 mamografia q05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 mamografia q13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 mamografia q18 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 mamografia q05 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 mamografia q13 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 mamografia q18 `rcr'
 * papanicolaou
-capture quietly reghdfe papanicolaou ef05 ef13 ef18 q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe papanicolaou q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 B2_marca_R23 18 X0 papanicolaou ef05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 papanicolaou ef13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 papanicolaou ef18 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 papanicolaou q05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 papanicolaou q13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 papanicolaou q18 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 papanicolaou q05 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 papanicolaou q13 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 papanicolaou q18 `rcr'
 
 * --- edad >= 18, con covariables X1
 * presion
-capture quietly reghdfe presion ef05 ef13 ef18 q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe presion q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 B2_marca_R23 18 X1 presion ef05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 presion ef13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 presion ef18 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 presion q05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 presion q13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 presion q18 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 presion q05 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 presion q13 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 presion q18 `rcr'
 * hta_dx
-capture quietly reghdfe hta_dx ef05 ef13 ef18 q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe hta_dx q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 B2_marca_R23 18 X1 hta_dx ef05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 hta_dx ef13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 hta_dx ef18 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 hta_dx q05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 hta_dx q13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 hta_dx q18 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 hta_dx q05 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 hta_dx q13 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 hta_dx q18 `rcr'
 * trat_hiper_inc
-capture quietly reghdfe trat_hiper_inc ef05 ef13 ef18 q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe trat_hiper_inc q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 B2_marca_R23 18 X1 trat_hiper_inc ef05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 trat_hiper_inc ef13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 trat_hiper_inc ef18 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 trat_hiper_inc q05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 trat_hiper_inc q13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 trat_hiper_inc q18 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 trat_hiper_inc q05 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 trat_hiper_inc q13 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 trat_hiper_inc q18 `rcr'
 * glucemia
-capture quietly reghdfe glucemia ef05 ef13 ef18 q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe glucemia q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 B2_marca_R23 18 X1 glucemia ef05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 glucemia ef13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 glucemia ef18 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 glucemia q05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 glucemia q13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 glucemia q18 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 glucemia q05 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 glucemia q13 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 glucemia q18 `rcr'
 * trat_hiper
-capture quietly reghdfe trat_hiper ef05 ef13 ef18 q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe trat_hiper q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 B2_marca_R23 18 X1 trat_hiper ef05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 trat_hiper ef13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 trat_hiper ef18 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 trat_hiper q05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 trat_hiper q13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 trat_hiper q18 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 trat_hiper q05 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 trat_hiper q13 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 trat_hiper q18 `rcr'
 * trat_diab
-capture quietly reghdfe trat_diab ef05 ef13 ef18 q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe trat_diab q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 B2_marca_R23 18 X1 trat_diab ef05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 trat_diab ef13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 trat_diab ef18 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 trat_diab q05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 trat_diab q13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 trat_diab q18 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 trat_diab q05 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 trat_diab q13 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 trat_diab q18 `rcr'
 * colesterol
-capture quietly reghdfe colesterol ef05 ef13 ef18 q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe colesterol q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 B2_marca_R23 18 X1 colesterol ef05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 colesterol ef13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 colesterol ef18 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 colesterol q05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 colesterol q13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 colesterol q18 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 colesterol q05 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 colesterol q13 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 colesterol q18 `rcr'
 * mamografia
-capture quietly reghdfe mamografia ef05 ef13 ef18 q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe mamografia q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 B2_marca_R23 18 X1 mamografia ef05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 mamografia ef13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 mamografia ef18 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 mamografia q05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 mamografia q13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 mamografia q18 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 mamografia q05 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 mamografia q13 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 mamografia q18 `rcr'
 * papanicolaou
-capture quietly reghdfe papanicolaou ef05 ef13 ef18 q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe papanicolaou q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 B2_marca_R23 18 X1 papanicolaou ef05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 papanicolaou ef13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 papanicolaou ef18 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 papanicolaou q05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 papanicolaou q13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 papanicolaou q18 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 papanicolaou q05 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 papanicolaou q13 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 papanicolaou q18 `rcr'
 
 *------------------------------------------------------------------------------
 * 1E. Event study provincial con la proporcion de REDES 1 de plan_redes (B3)
@@ -866,179 +811,9 @@ post_coef `ph' R1 B3_R1plan 18 X1 papanicolaou r105 `rcr'
 post_coef `ph' R1 B3_R1plan 18 X1 papanicolaou r113 `rcr'
 post_coef `ph' R1 B3_R1plan 18 X1 papanicolaou r118 `rcr'
 
-*------------------------------------------------------------------------------
-* 1F. B3 + exposicion a REDES 2 y 3 (B4)
-*------------------------------------------------------------------------------
-
-* --- edad >= 18, sin covariables
-* presion
-capture quietly reghdfe presion r105 r113 r118 q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 B4_R1plan_R23 18 X0 presion r105 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 presion r113 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 presion r118 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 presion q05 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 presion q13 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 presion q18 `rcr'
-* hta_dx
-capture quietly reghdfe hta_dx r105 r113 r118 q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 B4_R1plan_R23 18 X0 hta_dx r105 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 hta_dx r113 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 hta_dx r118 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 hta_dx q05 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 hta_dx q13 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 hta_dx q18 `rcr'
-* trat_hiper_inc
-capture quietly reghdfe trat_hiper_inc r105 r113 r118 q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 B4_R1plan_R23 18 X0 trat_hiper_inc r105 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 trat_hiper_inc r113 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 trat_hiper_inc r118 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 trat_hiper_inc q05 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 trat_hiper_inc q13 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 trat_hiper_inc q18 `rcr'
-* glucemia
-capture quietly reghdfe glucemia r105 r113 r118 q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 B4_R1plan_R23 18 X0 glucemia r105 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 glucemia r113 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 glucemia r118 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 glucemia q05 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 glucemia q13 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 glucemia q18 `rcr'
-* trat_hiper
-capture quietly reghdfe trat_hiper r105 r113 r118 q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 B4_R1plan_R23 18 X0 trat_hiper r105 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 trat_hiper r113 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 trat_hiper r118 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 trat_hiper q05 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 trat_hiper q13 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 trat_hiper q18 `rcr'
-* trat_diab
-capture quietly reghdfe trat_diab r105 r113 r118 q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 B4_R1plan_R23 18 X0 trat_diab r105 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 trat_diab r113 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 trat_diab r118 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 trat_diab q05 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 trat_diab q13 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 trat_diab q18 `rcr'
-* colesterol
-capture quietly reghdfe colesterol r105 r113 r118 q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 B4_R1plan_R23 18 X0 colesterol r105 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 colesterol r113 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 colesterol r118 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 colesterol q05 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 colesterol q13 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 colesterol q18 `rcr'
-* mamografia
-capture quietly reghdfe mamografia r105 r113 r118 q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 B4_R1plan_R23 18 X0 mamografia r105 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 mamografia r113 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 mamografia r118 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 mamografia q05 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 mamografia q13 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 mamografia q18 `rcr'
-* papanicolaou
-capture quietly reghdfe papanicolaou r105 r113 r118 q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 B4_R1plan_R23 18 X0 papanicolaou r105 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 papanicolaou r113 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 papanicolaou r118 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 papanicolaou q05 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 papanicolaou q13 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 papanicolaou q18 `rcr'
-
-* --- edad >= 18, con covariables X1
-* presion
-capture quietly reghdfe presion r105 r113 r118 q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 B4_R1plan_R23 18 X1 presion r105 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 presion r113 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 presion r118 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 presion q05 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 presion q13 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 presion q18 `rcr'
-* hta_dx
-capture quietly reghdfe hta_dx r105 r113 r118 q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 B4_R1plan_R23 18 X1 hta_dx r105 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 hta_dx r113 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 hta_dx r118 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 hta_dx q05 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 hta_dx q13 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 hta_dx q18 `rcr'
-* trat_hiper_inc
-capture quietly reghdfe trat_hiper_inc r105 r113 r118 q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 B4_R1plan_R23 18 X1 trat_hiper_inc r105 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 trat_hiper_inc r113 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 trat_hiper_inc r118 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 trat_hiper_inc q05 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 trat_hiper_inc q13 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 trat_hiper_inc q18 `rcr'
-* glucemia
-capture quietly reghdfe glucemia r105 r113 r118 q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 B4_R1plan_R23 18 X1 glucemia r105 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 glucemia r113 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 glucemia r118 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 glucemia q05 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 glucemia q13 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 glucemia q18 `rcr'
-* trat_hiper
-capture quietly reghdfe trat_hiper r105 r113 r118 q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 B4_R1plan_R23 18 X1 trat_hiper r105 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 trat_hiper r113 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 trat_hiper r118 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 trat_hiper q05 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 trat_hiper q13 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 trat_hiper q18 `rcr'
-* trat_diab
-capture quietly reghdfe trat_diab r105 r113 r118 q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 B4_R1plan_R23 18 X1 trat_diab r105 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 trat_diab r113 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 trat_diab r118 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 trat_diab q05 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 trat_diab q13 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 trat_diab q18 `rcr'
-* colesterol
-capture quietly reghdfe colesterol r105 r113 r118 q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 B4_R1plan_R23 18 X1 colesterol r105 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 colesterol r113 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 colesterol r118 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 colesterol q05 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 colesterol q13 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 colesterol q18 `rcr'
-* mamografia
-capture quietly reghdfe mamografia r105 r113 r118 q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 B4_R1plan_R23 18 X1 mamografia r105 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 mamografia r113 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 mamografia r118 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 mamografia q05 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 mamografia q13 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 mamografia q18 `rcr'
-* papanicolaou
-capture quietly reghdfe papanicolaou r105 r113 r118 q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 B4_R1plan_R23 18 X1 papanicolaou r105 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 papanicolaou r113 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 papanicolaou r118 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 papanicolaou q05 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 papanicolaou q13 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 papanicolaou q18 `rcr'
-
 *==============================================================================
-* 1G. Event study "varying" con 2005 (cada ola contra la inmediata anterior; X0 y X1)
-*     ev1 = exposicion por marca x post; ev2 = exposicion a REDES 2 y 3 x post (placebo en 2013).
+* 1G. Event study "varying" con 2005 (cada ola contra la inmediata anterior; X0 y X1). V1 = solo marca; V2 = solo R2/R3 (sin marca)
+*     ev1 = exposicion por marca x post (V1); ev2 = exposicion a REDES 2 y 3 x post, sin marca (V2; placebo en 2013).
 *     Pares: 0509 (previo), 0913 (entrada de R1) y 1318. FE de provincia absorbido; postv como regresor.
 *==============================================================================
 
@@ -1051,64 +826,54 @@ gen double ev2 = s23 * postv
 * X0
 capture quietly reghdfe presion ev1 postv [aw = w], absorb(provincia) vce(cluster provincia)
 post_coef `ph' R1 V1_0509 18 X0 presion ev1 `=_rc'
-capture quietly reghdfe presion ev1 ev2 postv [aw = w], absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe presion ev2 postv [aw = w], absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 V2_0509 18 X0 presion ev1 `rcr'
 post_coef `ph' R1 V2_0509 18 X0 presion ev2 `rcr'
 capture quietly reghdfe hta_dx ev1 postv [aw = w], absorb(provincia) vce(cluster provincia)
 post_coef `ph' R1 V1_0509 18 X0 hta_dx ev1 `=_rc'
-capture quietly reghdfe hta_dx ev1 ev2 postv [aw = w], absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe hta_dx ev2 postv [aw = w], absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 V2_0509 18 X0 hta_dx ev1 `rcr'
 post_coef `ph' R1 V2_0509 18 X0 hta_dx ev2 `rcr'
 capture quietly reghdfe trat_hiper_inc ev1 postv [aw = w], absorb(provincia) vce(cluster provincia)
 post_coef `ph' R1 V1_0509 18 X0 trat_hiper_inc ev1 `=_rc'
-capture quietly reghdfe trat_hiper_inc ev1 ev2 postv [aw = w], absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe trat_hiper_inc ev2 postv [aw = w], absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 V2_0509 18 X0 trat_hiper_inc ev1 `rcr'
 post_coef `ph' R1 V2_0509 18 X0 trat_hiper_inc ev2 `rcr'
 capture quietly reghdfe trat_diab ev1 postv [aw = w], absorb(provincia) vce(cluster provincia)
 post_coef `ph' R1 V1_0509 18 X0 trat_diab ev1 `=_rc'
-capture quietly reghdfe trat_diab ev1 ev2 postv [aw = w], absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe trat_diab ev2 postv [aw = w], absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 V2_0509 18 X0 trat_diab ev1 `rcr'
 post_coef `ph' R1 V2_0509 18 X0 trat_diab ev2 `rcr'
 capture quietly reghdfe colesterol ev1 postv [aw = w], absorb(provincia) vce(cluster provincia)
 post_coef `ph' R1 V1_0509 18 X0 colesterol ev1 `=_rc'
-capture quietly reghdfe colesterol ev1 ev2 postv [aw = w], absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe colesterol ev2 postv [aw = w], absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 V2_0509 18 X0 colesterol ev1 `rcr'
 post_coef `ph' R1 V2_0509 18 X0 colesterol ev2 `rcr'
 * X1
 capture quietly reghdfe presion ev1 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
 post_coef `ph' R1 V1_0509 18 X1 presion ev1 `=_rc'
-capture quietly reghdfe presion ev1 ev2 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe presion ev2 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 V2_0509 18 X1 presion ev1 `rcr'
 post_coef `ph' R1 V2_0509 18 X1 presion ev2 `rcr'
 capture quietly reghdfe hta_dx ev1 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
 post_coef `ph' R1 V1_0509 18 X1 hta_dx ev1 `=_rc'
-capture quietly reghdfe hta_dx ev1 ev2 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe hta_dx ev2 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 V2_0509 18 X1 hta_dx ev1 `rcr'
 post_coef `ph' R1 V2_0509 18 X1 hta_dx ev2 `rcr'
 capture quietly reghdfe trat_hiper_inc ev1 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
 post_coef `ph' R1 V1_0509 18 X1 trat_hiper_inc ev1 `=_rc'
-capture quietly reghdfe trat_hiper_inc ev1 ev2 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe trat_hiper_inc ev2 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 V2_0509 18 X1 trat_hiper_inc ev1 `rcr'
 post_coef `ph' R1 V2_0509 18 X1 trat_hiper_inc ev2 `rcr'
 capture quietly reghdfe trat_diab ev1 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
 post_coef `ph' R1 V1_0509 18 X1 trat_diab ev1 `=_rc'
-capture quietly reghdfe trat_diab ev1 ev2 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe trat_diab ev2 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 V2_0509 18 X1 trat_diab ev1 `rcr'
 post_coef `ph' R1 V2_0509 18 X1 trat_diab ev2 `rcr'
 capture quietly reghdfe colesterol ev1 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
 post_coef `ph' R1 V1_0509 18 X1 colesterol ev1 `=_rc'
-capture quietly reghdfe colesterol ev1 ev2 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe colesterol ev2 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 V2_0509 18 X1 colesterol ev1 `rcr'
 post_coef `ph' R1 V2_0509 18 X1 colesterol ev2 `rcr'
 
 * --- par 2009->2013
@@ -1120,64 +885,54 @@ gen double ev2 = s23 * postv
 * X0
 capture quietly reghdfe presion ev1 postv [aw = w], absorb(provincia) vce(cluster provincia)
 post_coef `ph' R1 V1_0913 18 X0 presion ev1 `=_rc'
-capture quietly reghdfe presion ev1 ev2 postv [aw = w], absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe presion ev2 postv [aw = w], absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 V2_0913 18 X0 presion ev1 `rcr'
 post_coef `ph' R1 V2_0913 18 X0 presion ev2 `rcr'
 capture quietly reghdfe hta_dx ev1 postv [aw = w], absorb(provincia) vce(cluster provincia)
 post_coef `ph' R1 V1_0913 18 X0 hta_dx ev1 `=_rc'
-capture quietly reghdfe hta_dx ev1 ev2 postv [aw = w], absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe hta_dx ev2 postv [aw = w], absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 V2_0913 18 X0 hta_dx ev1 `rcr'
 post_coef `ph' R1 V2_0913 18 X0 hta_dx ev2 `rcr'
 capture quietly reghdfe trat_hiper_inc ev1 postv [aw = w], absorb(provincia) vce(cluster provincia)
 post_coef `ph' R1 V1_0913 18 X0 trat_hiper_inc ev1 `=_rc'
-capture quietly reghdfe trat_hiper_inc ev1 ev2 postv [aw = w], absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe trat_hiper_inc ev2 postv [aw = w], absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 V2_0913 18 X0 trat_hiper_inc ev1 `rcr'
 post_coef `ph' R1 V2_0913 18 X0 trat_hiper_inc ev2 `rcr'
 capture quietly reghdfe trat_diab ev1 postv [aw = w], absorb(provincia) vce(cluster provincia)
 post_coef `ph' R1 V1_0913 18 X0 trat_diab ev1 `=_rc'
-capture quietly reghdfe trat_diab ev1 ev2 postv [aw = w], absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe trat_diab ev2 postv [aw = w], absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 V2_0913 18 X0 trat_diab ev1 `rcr'
 post_coef `ph' R1 V2_0913 18 X0 trat_diab ev2 `rcr'
 capture quietly reghdfe colesterol ev1 postv [aw = w], absorb(provincia) vce(cluster provincia)
 post_coef `ph' R1 V1_0913 18 X0 colesterol ev1 `=_rc'
-capture quietly reghdfe colesterol ev1 ev2 postv [aw = w], absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe colesterol ev2 postv [aw = w], absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 V2_0913 18 X0 colesterol ev1 `rcr'
 post_coef `ph' R1 V2_0913 18 X0 colesterol ev2 `rcr'
 * X1
 capture quietly reghdfe presion ev1 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
 post_coef `ph' R1 V1_0913 18 X1 presion ev1 `=_rc'
-capture quietly reghdfe presion ev1 ev2 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe presion ev2 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 V2_0913 18 X1 presion ev1 `rcr'
 post_coef `ph' R1 V2_0913 18 X1 presion ev2 `rcr'
 capture quietly reghdfe hta_dx ev1 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
 post_coef `ph' R1 V1_0913 18 X1 hta_dx ev1 `=_rc'
-capture quietly reghdfe hta_dx ev1 ev2 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe hta_dx ev2 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 V2_0913 18 X1 hta_dx ev1 `rcr'
 post_coef `ph' R1 V2_0913 18 X1 hta_dx ev2 `rcr'
 capture quietly reghdfe trat_hiper_inc ev1 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
 post_coef `ph' R1 V1_0913 18 X1 trat_hiper_inc ev1 `=_rc'
-capture quietly reghdfe trat_hiper_inc ev1 ev2 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe trat_hiper_inc ev2 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 V2_0913 18 X1 trat_hiper_inc ev1 `rcr'
 post_coef `ph' R1 V2_0913 18 X1 trat_hiper_inc ev2 `rcr'
 capture quietly reghdfe trat_diab ev1 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
 post_coef `ph' R1 V1_0913 18 X1 trat_diab ev1 `=_rc'
-capture quietly reghdfe trat_diab ev1 ev2 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe trat_diab ev2 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 V2_0913 18 X1 trat_diab ev1 `rcr'
 post_coef `ph' R1 V2_0913 18 X1 trat_diab ev2 `rcr'
 capture quietly reghdfe colesterol ev1 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
 post_coef `ph' R1 V1_0913 18 X1 colesterol ev1 `=_rc'
-capture quietly reghdfe colesterol ev1 ev2 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe colesterol ev2 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 V2_0913 18 X1 colesterol ev1 `rcr'
 post_coef `ph' R1 V2_0913 18 X1 colesterol ev2 `rcr'
 
 * --- par 2013->2018
@@ -1189,64 +944,54 @@ gen double ev2 = s23 * postv
 * X0
 capture quietly reghdfe presion ev1 postv [aw = w], absorb(provincia) vce(cluster provincia)
 post_coef `ph' R1 V1_1318 18 X0 presion ev1 `=_rc'
-capture quietly reghdfe presion ev1 ev2 postv [aw = w], absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe presion ev2 postv [aw = w], absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 V2_1318 18 X0 presion ev1 `rcr'
 post_coef `ph' R1 V2_1318 18 X0 presion ev2 `rcr'
 capture quietly reghdfe hta_dx ev1 postv [aw = w], absorb(provincia) vce(cluster provincia)
 post_coef `ph' R1 V1_1318 18 X0 hta_dx ev1 `=_rc'
-capture quietly reghdfe hta_dx ev1 ev2 postv [aw = w], absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe hta_dx ev2 postv [aw = w], absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 V2_1318 18 X0 hta_dx ev1 `rcr'
 post_coef `ph' R1 V2_1318 18 X0 hta_dx ev2 `rcr'
 capture quietly reghdfe trat_hiper_inc ev1 postv [aw = w], absorb(provincia) vce(cluster provincia)
 post_coef `ph' R1 V1_1318 18 X0 trat_hiper_inc ev1 `=_rc'
-capture quietly reghdfe trat_hiper_inc ev1 ev2 postv [aw = w], absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe trat_hiper_inc ev2 postv [aw = w], absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 V2_1318 18 X0 trat_hiper_inc ev1 `rcr'
 post_coef `ph' R1 V2_1318 18 X0 trat_hiper_inc ev2 `rcr'
 capture quietly reghdfe trat_diab ev1 postv [aw = w], absorb(provincia) vce(cluster provincia)
 post_coef `ph' R1 V1_1318 18 X0 trat_diab ev1 `=_rc'
-capture quietly reghdfe trat_diab ev1 ev2 postv [aw = w], absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe trat_diab ev2 postv [aw = w], absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 V2_1318 18 X0 trat_diab ev1 `rcr'
 post_coef `ph' R1 V2_1318 18 X0 trat_diab ev2 `rcr'
 capture quietly reghdfe colesterol ev1 postv [aw = w], absorb(provincia) vce(cluster provincia)
 post_coef `ph' R1 V1_1318 18 X0 colesterol ev1 `=_rc'
-capture quietly reghdfe colesterol ev1 ev2 postv [aw = w], absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe colesterol ev2 postv [aw = w], absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 V2_1318 18 X0 colesterol ev1 `rcr'
 post_coef `ph' R1 V2_1318 18 X0 colesterol ev2 `rcr'
 * X1
 capture quietly reghdfe presion ev1 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
 post_coef `ph' R1 V1_1318 18 X1 presion ev1 `=_rc'
-capture quietly reghdfe presion ev1 ev2 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe presion ev2 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 V2_1318 18 X1 presion ev1 `rcr'
 post_coef `ph' R1 V2_1318 18 X1 presion ev2 `rcr'
 capture quietly reghdfe hta_dx ev1 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
 post_coef `ph' R1 V1_1318 18 X1 hta_dx ev1 `=_rc'
-capture quietly reghdfe hta_dx ev1 ev2 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe hta_dx ev2 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 V2_1318 18 X1 hta_dx ev1 `rcr'
 post_coef `ph' R1 V2_1318 18 X1 hta_dx ev2 `rcr'
 capture quietly reghdfe trat_hiper_inc ev1 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
 post_coef `ph' R1 V1_1318 18 X1 trat_hiper_inc ev1 `=_rc'
-capture quietly reghdfe trat_hiper_inc ev1 ev2 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe trat_hiper_inc ev2 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 V2_1318 18 X1 trat_hiper_inc ev1 `rcr'
 post_coef `ph' R1 V2_1318 18 X1 trat_hiper_inc ev2 `rcr'
 capture quietly reghdfe trat_diab ev1 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
 post_coef `ph' R1 V1_1318 18 X1 trat_diab ev1 `=_rc'
-capture quietly reghdfe trat_diab ev1 ev2 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe trat_diab ev2 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 V2_1318 18 X1 trat_diab ev1 `rcr'
 post_coef `ph' R1 V2_1318 18 X1 trat_diab ev2 `rcr'
 capture quietly reghdfe colesterol ev1 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
 post_coef `ph' R1 V1_1318 18 X1 colesterol ev1 `=_rc'
-capture quietly reghdfe colesterol ev1 ev2 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe colesterol ev2 postv $X1 [aw = w], absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 V2_1318 18 X1 colesterol ev1 `rcr'
 post_coef `ph' R1 V2_1318 18 X1 colesterol ev2 `rcr'
 
 *==============================================================================
@@ -1787,7 +1532,7 @@ post_coef `ph' R2 C6_R2_09_13 40 X1 glucemia_1a did `=_rc'
 *==============================================================================
 postclose `ph'
 use "ENFR/10_resultados", clear
-assert _N == 662     // una fila por llamada a post_coef (572 + 90 de la 1G); si falta alguna, un coeficiente se perdio
+assert _N == 470     // una fila por llamada a post_coef; si falta alguna, un coeficiente se perdio
 
 * Holm con m fijo: 3 primarios en R1 (glucemia_1a no existe en 2005) y 4 en R2.
 * Si boottest fallo, el p queda missing y no se corrige por menos.
@@ -1880,7 +1625,7 @@ graph export "ENFR/10_graf_trat_diab_marca.png", replace width(1200)
 restore
 
 *==============================================================================
-* PARTE 4. Event study "varying" al estilo csdid_plot (V1: marca INDEC, con covariables, IC 95% t(23))
+* PARTE 4. Event study "varying" al estilo csdid_plot (V1: SOLO marca INDEC, con covariables, IC 95% t(23))
 *     Pre-tratamiento en azul, post en rojo; e = -1 (2005->09), 0 (2009->13: entrada de R1), 1 (2013->18).
 *     IC con EE por provincia (no bootstrap). Un grafico por outcome, repetidos a mano.
 *==============================================================================
@@ -1923,5 +1668,47 @@ twoway (rcap lo hi e if e < 0, lcolor(navy)) (scatter b e if e < 0, mcolor(navy)
        yline(0, lcolor(black)) xline(-0.5, lpattern(dash) lcolor(black)) xlabel(-1 "-1 (2005-09)" 0 "0 (2009-13)" 1 "1 (2013-18)") xscale(range(-1.4 1.4)) ///
        legend(order(2 "Pre-tratamiento" 4 "Post-tratamiento") rows(1) position(6)) xtitle("Periodos relativos a la entrada de REDES 1") ytitle("Cambio de la brecha (exposicion 0 a 1)") title("Colesterol medido (placebo)") graphregion(color(white))
 graph export "ENFR/10_graf_es_colesterol.png", replace width(1200)
+
+
+* Mismo grafico para REDES 2 y 3 SOLAS (sin marca): V2, coeficiente ev2 (en 2013 aun no operaban: placebo)
+use "ENFR/10_resultados", clear
+keep if cov == "X1" & coef == "ev2" & substr(spec, 1, 2) == "V2"
+gen int e = -1 if substr(spec, -4, 4) == "0509"
+replace e = 0 if substr(spec, -4, 4) == "0913"
+replace e = 1 if substr(spec, -4, 4) == "1318"
+gen double lo = b - invttail(G - 1, 0.025) * se
+gen double hi = b + invttail(G - 1, 0.025) * se
+tempfile ev2
+save `ev2'
+use `ev2', clear
+keep if y == "presion"
+twoway (rcap lo hi e, lcolor(forest_green)) (scatter b e, mcolor(forest_green)) (line b e, lcolor(gs10)), ///
+       yline(0, lcolor(black)) xline(-0.5, lpattern(dash) lcolor(black)) xlabel(-1 "-1 (2005-09)" 0 "0 (2009-13)" 1 "1 (2013-18)") xscale(range(-1.4 1.4)) ///
+       legend(off) xtitle("Periodos (referencia: entrada de REDES 1)") ytitle("Cambio de la brecha (exposicion 0 a 1)") title("R2 y R3 solas: Medicion de presion") graphregion(color(white))
+graph export "ENFR/10_graf_es_r23_presion.png", replace width(1200)
+use `ev2', clear
+keep if y == "hta_dx"
+twoway (rcap lo hi e, lcolor(forest_green)) (scatter b e, mcolor(forest_green)) (line b e, lcolor(gs10)), ///
+       yline(0, lcolor(black)) xline(-0.5, lpattern(dash) lcolor(black)) xlabel(-1 "-1 (2005-09)" 0 "0 (2009-13)" 1 "1 (2013-18)") xscale(range(-1.4 1.4)) ///
+       legend(off) xtitle("Periodos (referencia: entrada de REDES 1)") ytitle("Cambio de la brecha (exposicion 0 a 1)") title("R2 y R3 solas: Diagnostico de HTA") graphregion(color(white))
+graph export "ENFR/10_graf_es_r23_hta_dx.png", replace width(1200)
+use `ev2', clear
+keep if y == "trat_hiper_inc"
+twoway (rcap lo hi e, lcolor(forest_green)) (scatter b e, mcolor(forest_green)) (line b e, lcolor(gs10)), ///
+       yline(0, lcolor(black)) xline(-0.5, lpattern(dash) lcolor(black)) xlabel(-1 "-1 (2005-09)" 0 "0 (2009-13)" 1 "1 (2013-18)") xscale(range(-1.4 1.4)) ///
+       legend(off) xtitle("Periodos (referencia: entrada de REDES 1)") ytitle("Cambio de la brecha (exposicion 0 a 1)") title("R2 y R3 solas: Tratamiento de HTA (incondicional)") graphregion(color(white))
+graph export "ENFR/10_graf_es_r23_trat_hiper_inc.png", replace width(1200)
+use `ev2', clear
+keep if y == "trat_diab"
+twoway (rcap lo hi e, lcolor(forest_green)) (scatter b e, mcolor(forest_green)) (line b e, lcolor(gs10)), ///
+       yline(0, lcolor(black)) xline(-0.5, lpattern(dash) lcolor(black)) xlabel(-1 "-1 (2005-09)" 0 "0 (2009-13)" 1 "1 (2013-18)") xscale(range(-1.4 1.4)) ///
+       legend(off) xtitle("Periodos (referencia: entrada de REDES 1)") ytitle("Cambio de la brecha (exposicion 0 a 1)") title("R2 y R3 solas: Tratamiento de diabetes (condicionado)") graphregion(color(white))
+graph export "ENFR/10_graf_es_r23_trat_diab.png", replace width(1200)
+use `ev2', clear
+keep if y == "colesterol"
+twoway (rcap lo hi e, lcolor(forest_green)) (scatter b e, mcolor(forest_green)) (line b e, lcolor(gs10)), ///
+       yline(0, lcolor(black)) xline(-0.5, lpattern(dash) lcolor(black)) xlabel(-1 "-1 (2005-09)" 0 "0 (2009-13)" 1 "1 (2013-18)") xscale(range(-1.4 1.4)) ///
+       legend(off) xtitle("Periodos (referencia: entrada de REDES 1)") ytitle("Cambio de la brecha (exposicion 0 a 1)") title("R2 y R3 solas: Colesterol medido (placebo)") graphregion(color(white))
+graph export "ENFR/10_graf_es_r23_colesterol.png", replace width(1200)
 
 log close
