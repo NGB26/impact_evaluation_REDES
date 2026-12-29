@@ -9,8 +9,7 @@
                      provincial (proporcion de marca o de plan_redes por provincia).
             PARTE 2  REDES 2 aparte, 2009-2018 con plan_redes (2005 no se usa).
             PARTE 3  Graficos de tendencia por plan_redes y por marca.
- Inputs   : ENFR/enfr_unificada_redes.dta (salida de 02, trae 2005) y
-            ENFR/enfr_analitica.dta (salida de 04, sin 2005; con outcomes nuevos de 01 e inc_ord)
+ Inputs   : ENFR/enfr_analitica.dta (salida de 04, con 2005; con outcomes nuevos de 01 e inc_ord)
  Outputs  : ENFR/10_redes1_redes2.log, ENFR/10_resultados.dta y .csv, ENFR/10_graf_*.png
  Autor    : Nicolas Garcia Balus
  Fecha    : 2026-12-29 (NO probado en Stata: se escribio sin poder correrlo; replica en Python
@@ -109,23 +108,16 @@ postfile `ph' str3 analisis str16 spec int edad str8 cov str16 y str10 coef ///
 
 
 *==============================================================================
-* 0. Base comun: ENFR 2005-2018 (2005 viene de enfr_unificada_redes; 2009-2018 de enfr_analitica)
+* 0. Base comun: ENFR 2005-2018 (enfr_analitica trae 2005 desde 04)
 *==============================================================================
-use "ENFR/enfr_unificada_redes", clear
-capture destring ponderador, replace
-recast int year
-keep if year == 2005
-keep id year provincia ponderador edad sexo secundario cobertura cobertura_redes ///
-     presion hipertenso trat_hiper glucemia trat_diab colesterol mamografia papanicolaou
-tempfile a2005
-save `a2005'
-
 use "ENFR/enfr_analitica", clear
 capture destring ponderador, replace
 recast int year
 * Si falla este confirm: hay que volver a correr 01 a 04 (outcomes nuevos e inc_ord)
 confirm variable hta_dx trat_hiper_inc glucemia_1a dm_dx trat_diab_inc grupo d_redes d_valida celda_cercana grupo_tipo
-append using `a2005'
+* Si falla este assert: enfr_analitica es anterior a 2005 incluido, volver a correr 04
+quietly count if year == 2005
+assert r(N) > 0
 tab year, missing
 
 * Outcomes de 2005 comparables con 2009-2018
