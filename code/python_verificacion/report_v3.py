@@ -1,6 +1,6 @@
 import pandas as pd, numpy as np, matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt
 D='/home/user/impact_evaluation_REDES/docs/'; PRIM=['presion','hta_dx','trat_hiper_inc','glucemia_1a']; PLA=['colesterol','mamografia','papanicolaou']
-NM={'presion':'Medición de presión','hta_dx':'Diagnóstico de HTA','trat_hiper_inc':'Tratamiento HTA (incondicional)','glucemia_1a':'Glucemia medida alguna vez','colesterol':'Colesterol medido','mamografia':'Mamografía','papanicolaou':'Papanicolaou'}
+NM={'presion':'Medición de presión','hta_dx':'Diagnóstico de HTA','trat_hiper_inc':'Tratamiento HTA (incondicional)','glucemia_1a':'Glucemia medida en el último año','colesterol':'Colesterol medido','mamografia':'Mamografía','papanicolaou':'Papanicolaou'}
 R=pd.concat([pd.read_csv(f'rep/res_v3_{e}.csv') for e in (18,35,40)],ignore_index=True)
 # Holm dentro de (edad, cid, est) sobre los 4 primarios
 def holm(g):

@@ -20,7 +20,7 @@ fig.tight_layout(rect=(0,.05,1,.95)); fig.savefig(D+'figuras/event_study_main_va
 a=pd.read_pickle('rep/analitica_v3.pkl'); a['year']=a.year.astype(int)
 a=a[(a.year>=2009)&(a.d_valida==1)&(a.celda_cercana!=1)&(a.grupo_tipo!=4)&a.plan_redes.notna()&(a.cobertura==0)&(a.edad>=18)].copy()
 a['trat']=(a.plan_redes>0).astype(int)
-Y=[('presion','Medición de presión'),('hta_dx','Diagnóstico de HTA'),('trat_hiper_inc','Tratamiento HTA (incondicional)'),('glucemia_1a','Glucemia medida alguna vez'),('trat_hiper','Tratamiento HTA (cond. a diagnóstico)'),('dm_dx','Diagnóstico de diabetes'),('trat_diab_inc','Tratamiento diabetes (incondicional)'),('trat_diab','Tratamiento diabetes (cond.)'),('glucemia','Glucemia (main_dofile)'),('colesterol','Colesterol medido (placebo)'),('mamografia','Mamografía (placebo)'),('papanicolaou','Papanicolaou (placebo)')]
+Y=[('presion','Medición de presión'),('hta_dx','Diagnóstico de HTA'),('trat_hiper_inc','Tratamiento HTA (incondicional)'),('glucemia_1a','Glucemia medida en el último año'),('trat_hiper','Tratamiento HTA (cond. a diagnóstico)'),('dm_dx','Diagnóstico de diabetes'),('trat_diab_inc','Tratamiento diabetes (incondicional)'),('trat_diab','Tratamiento diabetes (cond.)'),('glucemia','Glucemia (main_dofile)'),('colesterol','Colesterol medido (placebo)'),('mamografia','Mamografía (placebo)'),('papanicolaou','Papanicolaou (placebo)')]
 def ser(d,y):
     out=[]
     for yr in (2009,2013,2018):

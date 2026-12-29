@@ -54,9 +54,12 @@ global X2 "edad edad2 sexo2 edadsex secundario i.quintil"
 capture log close
 log using "ENFR/09_did_redes1_redes2.log", replace text
 
-foreach p in reghdfe boottest csdid {
+foreach p in reghdfe ftools boottest csdid drdid {
     capture which `p'
-    if _rc display as error "Falta `p' (ssc install `p')"
+    if _rc {
+        display as error "Falta `p' (ssc install `p')"
+        exit 199
+    }
 }
 
 *==============================================================================
@@ -93,7 +96,7 @@ save `base'
 *==============================================================================
 tempname ph
 postfile `ph' int edad str3 cid str12 analisis str3 grp str16 y str10 est str5 pop ///
-    double(b se p_crv p_wcb) long N int G using "ENFR/09_resultados", replace
+    double(b se p_crv p_wcb) long N int G int(rc_reg rc_boot) using "ENFR/09_resultados", replace
 
 *==============================================================================
 * 2. Programas
@@ -130,17 +133,33 @@ program define reg_fila
     args ph edad cid analisis grp y est pop treat absorb wvar covars
     quietly count if !missing(`y')
     if r(N) < 200 exit
-    capture quietly reghdfe `y' `treat' `covars' [aw = `wvar'] if !missing(`y'), absorb(`absorb') vce(cluster provincia)
-    if _rc exit
+    * boottest tras reghdfe admite un solo conjunto de FE absorbido: se absorbe uno y el resto va como regresores
+    * (mismo coeficiente). 2x2: celda absorbida + ola; DDD: celda x ola absorbida + celda x cobertura + ola x cobertura.
+    if "`absorb'" == "grupo year" {
+        local ab "grupo"
+        local fx "i.year"
+    }
+    else {
+        local ab "gy"
+        local fx "i.grupo#c.pub c.pub#c.post"
+    }
+    capture quietly reghdfe `y' `treat' `covars' `fx' [aw = `wvar'] if !missing(`y'), absorb(`ab') vce(cluster provincia)
+    local rcr = _rc
+    if `rcr' {
+        post `ph' (`edad') ("`cid'") ("`analisis'") ("`grp'") ("`y'") ("`est'") ("`pop'") (.) (.) (.) (.) (.) (.) (`rcr') (.)
+        exit
+    }
     local b  = _b[`treat']
     local se = _se[`treat']
+    if `se' == 0 | missing(`se') exit      // efecto omitido por colinealidad
     local N  = e(N)
     local G  = e(N_clust)
     local pc = 2 * ttail(`G' - 1, abs(`b' / `se'))
     local pw = .
     capture boottest `treat', reps($reps) seed($seed) cluster(provincia) weighttype(rademacher) nograph
-    if !_rc local pw = r(p)
-    post `ph' (`edad') ("`cid'") ("`analisis'") ("`grp'") ("`y'") ("`est'") ("`pop'") (`b') (`se') (`pc') (`pw') (`N') (`G')
+    local rcb = _rc
+    if !`rcb' local pw = r(p)
+    post `ph' (`edad') ("`cid'") ("`analisis'") ("`grp'") ("`y'") ("`est'") ("`pop'") (`b') (`se') (`pc') (`pw') (`N') (`G') (0) (`rcb')
 end
 
 *==============================================================================
@@ -167,6 +186,11 @@ foreach e in 18 35 40 {
         assert plan_redes != 1 if plan_redes != `tg'
         assert d_redes == 0 if plan_redes != `tg'
         assert d_redes == 0 if plan_redes == `tg' & year == `y0'
+        * R2 y R3 solo pueden ser control de R1 (aun sin tratar); para R2 y R3 el unico control es plan_redes == 0
+        if `tg' != 1 assert plan_redes == 0 if plan_redes != `tg'
+        * la etapa tratada esta tratada en la ola final salvo en los placebos (C6 y C7)
+        if !inlist("`cid'", "C6", "C7") assert d_redes == 1 if plan_redes == `tg' & year == `y1'
+        if  inlist("`cid'", "C6", "C7") assert d_redes == 0 if plan_redes == `tg' & year == `y1'
 
         gen byte tr   = (plan_redes == `tg')
         gen byte post = (year == `y1')
@@ -216,10 +240,12 @@ foreach e in 18 35 40 {
                         if !_rc {
                             capture quietly estat simple
                             if !_rc {
-                                matrix R = r(table)
-                                local b  = R[1,1]
-                                local se = R[2,1]
-                                post `ph' (`e') ("`cid'") ("`an'") ("`gname'") ("`y'") ("DR_`nm'") ("pub") (`b') (`se') (.) (.) (`=_N') (.)
+                                capture matrix R = r(table)
+                                if !_rc {
+                                    local b  = R[1,1]
+                                    local se = R[2,1]
+                                    post `ph' (`e') ("`cid'") ("`an'") ("`gname'") ("`y'") ("DR_`nm'") ("pub") (`b') (`se') (.) (.) (`=_N') (.) (0) (.)
+                                }
                             }
                         }
                     }
@@ -244,36 +270,19 @@ postclose `ph'
 * 4. Holm sobre los 4 primarios y exportacion
 *==============================================================================
 use "ENFR/09_resultados", clear
-gen double p_holm = .
+* Holm con m = 4 primarios fijo: si boottest fallo en un outcome, su p queda missing y no se corrige por menos
+gen byte pri = (grp == "pri")
 egen long cel = group(edad cid est pop)
-levelsof cel, local(celdas)
-foreach c of local celdas {
-    preserve
-    keep if cel == `c' & grp == "pri" & !missing(p_wcb)
-    quietly count
-    local m = r(N)
-    if `m' > 0 {
-        sort p_wcb
-        gen double adj = (`m' - _n + 1) * p_wcb
-        replace adj = max(adj, adj[_n-1]) if _n > 1
-        replace adj = min(adj, 1)
-        keep edad cid est pop y adj
-        tempfile h`c'
-        save `h`c''
-    }
-    restore
-}
-foreach c of local celdas {
-    capture confirm file `h`c''
-    if !_rc {
-        merge 1:1 edad cid est pop y using `h`c'', nogenerate update
-        replace p_holm = adj if !missing(adj)
-        drop adj
-    }
-}
+bysort cel pri (p_wcb): gen double p_holm = (4 - _n + 1) * p_wcb if pri & !missing(p_wcb)
+by cel pri: replace p_holm = max(p_holm, p_holm[_n-1]) if _n > 1 & !missing(p_holm)
+replace p_holm = min(p_holm, 1) if !missing(p_holm)
+drop pri
 drop cel
 save "ENFR/09_resultados", replace
 export delimited using "ENFR/09_resultados.csv", replace
+
+quietly count if missing(p_wcb) & substr(est, 1, 2) != "DR"
+if r(N) > 0 display as error "AVISO: " r(N) " filas sin p_wcb (fallo de reghdfe o boottest): ver rc_reg y rc_boot"
 
 display as text _n "Resultados primarios, 18+, C1 (principal R1):"
 list est y b se p_wcb p_holm N if edad == 18 & cid == "C1" & grp == "pri" & pop == "pub", sepby(est) noobs
