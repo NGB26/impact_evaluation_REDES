@@ -550,6 +550,17 @@ label variable dm_dx           "Diagnostico de diabetes alguna vez (incluye diab
 label variable trat_diab_inc   "Trata diabetes con farmacos, sobre toda la poblacion (0 si sin diagnostico)"
 label variable glucemia_1a     "Medicion de glucemia en el ultimo anio"
 
+*--- Grupos etarios (misma definicion en todas las olas) ----------------------
+gen byte grupo_edad = .
+replace grupo_edad = 1 if inrange(edad, 18, 35)
+replace grupo_edad = 2 if inrange(edad, 36, 45)
+replace grupo_edad = 3 if inrange(edad, 46, 65)
+replace grupo_edad = 4 if edad >= 66 & !missing(edad)
+label define grupo_edad 1 "18-35" 2 "36-45" 3 "46-65" 4 "66 y más"
+label values grupo_edad grupo_edad
+label variable grupo_edad "Grupo etario de la persona seleccionada"
+tab grupo_edad year, m
+
 *--- Provincia en todas las olas ---------------------------------------------
 quietly count if missing(provincia)
 display as text "Observaciones sin provincia: " r(N)
