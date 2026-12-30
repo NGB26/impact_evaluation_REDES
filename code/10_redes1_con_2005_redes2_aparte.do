@@ -34,13 +34,14 @@
 
  Notas:
   - Outcomes primarios (sin seleccion por diagnostico): presion hta_dx trat_hiper_inc (R1: tres,
-    porque glucemia_1a no existe en 2005) y ademas glucemia_1a en R2. Secundarios: glucemia
+    glucemia_1a existe en 2005 desde 2026-12-30 pero este
+    do-file no la estima en R1) y ademas glucemia_1a en R2. Secundarios: glucemia
     (alguna vez), trat_hiper, trat_diab, dm_dx, trat_diab_inc (condicionados: descriptivos).
     Placebos: colesterol mamografia papanicolaou (mamografia solo mujeres 40+: sus filas
     de 18 y 35 coinciden con las de 40).
-  - 2005: hta_dx = hipertenso y trat_hiper_inc = hipertenso x trat_hiper (definicion levemente
-    distinta de la de 2009-2018; los efectos fijos de ola absorben el nivel comun).
-  - No se usa el quintil de ingreso (no existe para 2005). Tampoco csdid ni DR-DiD.
+  - 2005: hta_dx y trat_hiper_inc vienen de 01, con la misma regla que 2009-2018 (2026-12-30).
+    Las replicas en Python usaban otra definicion en 2005: esas cifras ya no tienen que coincidir.
+  - No se usa el quintil de ingreso (inc_ord existe en 2005 desde 2026-12-30; no incorporado). Tampoco csdid ni DR-DiD.
   - La marca de 2005 no se puede validar a nivel de area (los codigos de area no se enlazan
     entre olas). La marca de 2009 es otra clasificacion y NO se usa.
   - Requiere reghdfe, ftools y boottest (ssc install). Si falla boottest, p_wcb queda missing
@@ -120,9 +121,9 @@ quietly count if year == 2005
 assert r(N) > 0
 tab year, missing
 
-* Outcomes de 2005 comparables con 2009-2018
-replace hta_dx = hipertenso if year == 2005
-replace trat_hiper_inc = (hipertenso == 1 & trat_hiper == 1) if year == 2005 & !missing(hipertenso)
+* hta_dx y trat_hiper_inc de 2005 vienen de 01. Si falla: volver a correr 01 a 04
+quietly count if year == 2005 & !missing(trat_hiper_inc)
+assert r(N) > 0
 
 * Covariables y ponderador normalizado por ola (peso medio 1 en cada ola)
 gen byte sexo2 = (sexo == 2) if !missing(sexo)
