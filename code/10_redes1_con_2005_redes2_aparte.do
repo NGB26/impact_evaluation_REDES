@@ -1,6 +1,8 @@
 /*==============================================================================
  10_redes1_con_2005_redes2_aparte.do
- Objetivo : Reune lo probado en la sesion del 2026-12-29 en un do-file ordenado y sin
+ Objetivo : [PARTE 1 = ROBUSTEZ: el principal de R1 es C1 (plan_redes 2009-13) del do-file 09, que este
+            do-file NO incluye; ver DECISIONES 2026-12-29, 'Revision del do-file 10'.]
+            Reune lo probado en la sesion del 2026-12-29 en un do-file ordenado y sin
             loops (cada outcome y cada especificacion se escriben a mano, repetidos).
             PARTE 1  REDES 1 con 2005 como periodo previo, siempre. Como en 2005 no hay
                      plan_redes, el tratamiento es la marca cobertura_redes de INDEC
@@ -21,10 +23,9 @@
    A_DDD_marca      A con triple diferencia (cobertura publica vs obra social o prepaga).
    B1_marca         Exposicion provincial = proporcion de marca (promedio 2005 y 2013),
                     event study 2005, 2013 y 2018 con base 2009: ef05 es la tendencia previa.
-   B2_marca_R23     B1 + exposicion provincial a REDES 2 y 3 (q05 q13 q18). R2/R3 no operaban
-                    en 2013: q13 es un placebo.
+   B2_solo_R23      Exposicion provincial SOLO a REDES 2 y 3 (q05 q13 q18), sin marca. R2/R3 no
+                    operaban en 2013: q13 es un placebo.
    B3_R1plan        Exposicion provincial = proporcion de REDES 1 segun plan_redes (2009-18).
-   B4_R1plan_R23    B3 + exposicion a REDES 2 y 3.
  PARTE 2 (REDES 2, aparte):
    C5 R2 vs plan_redes == 0, 2013-2018 (principal) | C6 R2 vs plan 0, 2009-2013 (placebo)
    con X0, X1, IPW (ps logit por ola, ATT, trimming > 0,95) y DDD con X0 y X1.
@@ -45,7 +46,7 @@
   - La marca de 2005 no se puede validar a nivel de area (los codigos de area no se enlazan
     entre olas). La marca de 2009 es otra clasificacion y NO se usa.
   - Requiere reghdfe, ftools y boottest (ssc install). Si falla boottest, p_wcb queda missing
-    y rc_boot lo indica. Tiempo: ~300 regresiones con 999 reps; bajar $reps para probar.
+    y rc_boot lo indica. Tiempo: unas 300 regresiones y 410 bootstraps con 999 reps; primera corrida con $reps = 99.
 ==============================================================================*/
 
 clear all
@@ -91,7 +92,11 @@ program define post_coef
     }
     local b  = _b[`coef']
     local se = _se[`coef']
-    if `se' == 0 | missing(`se') exit      // coeficiente omitido por colinealidad
+    if `se' == 0 | missing(`se') {
+        * coeficiente omitido por colinealidad: se deja la fila con missing y codigo -1
+        post `ph' ("`an'") ("`sp'") (`edad') ("`cov'") ("`y'") ("`coef'") (.) (.) (.) (.) (.) (.) (-1) (.)
+        exit
+    }
     local N  = e(N)
     local G  = e(N_clust)
     local pc = 2 * ttail(`G' - 1, abs(`b' / `se'))
@@ -115,7 +120,13 @@ use "ENFR/enfr_analitica", clear
 capture destring ponderador, replace
 recast int year
 * Si falla este confirm: hay que volver a correr 01 a 04 (outcomes nuevos e inc_ord)
-confirm variable hta_dx trat_hiper_inc glucemia_1a dm_dx trat_diab_inc grupo d_redes d_valida celda_cercana grupo_tipo
+confirm variable hta_dx trat_hiper_inc glucemia_1a dm_dx trat_diab_inc grupo d_redes d_valida celda_cercana grupo_tipo cobertura_redes plan_redes hipertenso inc_ord
+* trat_diab 2018 corregido (DECISIONES 2026-12-24) debe rondar 0,44; con la version vieja da ~0,09
+summarize trat_diab if year == 2018
+if r(mean) < 0.2 {
+    display as error "enfr_analitica anterior a la correccion de trat_diab 2018: volver a correr 01 a 04"
+    exit 459
+}
 * Si falla este assert: enfr_analitica es anterior a 2005 incluido, volver a correr 04
 quietly count if year == 2005
 assert r(N) > 0
@@ -157,7 +168,7 @@ bysort provincia: egen double fden_p = total(fden)
 gen double eflag = fnum_p / fden_p
 drop fnum fden fnum_p fden_p
 
-* Exposicion provincial por plan_redes (2009-2018, olas con peso igual): REDES 1 y REDES 2+3
+* Exposicion provincial por plan_redes (2009-2018, cada ola pesa segun su N): REDES 1 y REDES 2+3
 gen byte okp = (year >= 2009 & !missing(plan_redes))
 gen double pden  = w * okp
 gen double p1num = w * (plan_redes == 1) * okp
@@ -562,174 +573,120 @@ post_coef `ph' R1 B1_marca 18 X1 papanicolaou ef13 `rcr'
 post_coef `ph' R1 B1_marca 18 X1 papanicolaou ef18 `rcr'
 
 *------------------------------------------------------------------------------
-* 1D. B1 + exposicion a REDES 2 y 3 (B2): q13 es placebo (R2/R3 no operaban en 2013)
+* 1D. Event study provincial SOLO con la exposicion a REDES 2 y 3, sin marca (B2): q13 = placebo (R2/R3 no operaban en 2013)
 *------------------------------------------------------------------------------
 
 * --- edad >= 18, sin covariables
 * presion
-capture quietly reghdfe presion ef05 ef13 ef18 q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe presion q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 B2_marca_R23 18 X0 presion ef05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 presion ef13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 presion ef18 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 presion q05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 presion q13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 presion q18 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 presion q05 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 presion q13 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 presion q18 `rcr'
 * hta_dx
-capture quietly reghdfe hta_dx ef05 ef13 ef18 q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe hta_dx q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 B2_marca_R23 18 X0 hta_dx ef05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 hta_dx ef13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 hta_dx ef18 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 hta_dx q05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 hta_dx q13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 hta_dx q18 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 hta_dx q05 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 hta_dx q13 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 hta_dx q18 `rcr'
 * trat_hiper_inc
-capture quietly reghdfe trat_hiper_inc ef05 ef13 ef18 q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe trat_hiper_inc q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 B2_marca_R23 18 X0 trat_hiper_inc ef05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 trat_hiper_inc ef13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 trat_hiper_inc ef18 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 trat_hiper_inc q05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 trat_hiper_inc q13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 trat_hiper_inc q18 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 trat_hiper_inc q05 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 trat_hiper_inc q13 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 trat_hiper_inc q18 `rcr'
 * glucemia
-capture quietly reghdfe glucemia ef05 ef13 ef18 q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe glucemia q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 B2_marca_R23 18 X0 glucemia ef05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 glucemia ef13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 glucemia ef18 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 glucemia q05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 glucemia q13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 glucemia q18 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 glucemia q05 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 glucemia q13 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 glucemia q18 `rcr'
 * trat_hiper
-capture quietly reghdfe trat_hiper ef05 ef13 ef18 q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe trat_hiper q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 B2_marca_R23 18 X0 trat_hiper ef05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 trat_hiper ef13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 trat_hiper ef18 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 trat_hiper q05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 trat_hiper q13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 trat_hiper q18 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 trat_hiper q05 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 trat_hiper q13 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 trat_hiper q18 `rcr'
 * trat_diab
-capture quietly reghdfe trat_diab ef05 ef13 ef18 q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe trat_diab q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 B2_marca_R23 18 X0 trat_diab ef05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 trat_diab ef13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 trat_diab ef18 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 trat_diab q05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 trat_diab q13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 trat_diab q18 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 trat_diab q05 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 trat_diab q13 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 trat_diab q18 `rcr'
 * colesterol
-capture quietly reghdfe colesterol ef05 ef13 ef18 q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe colesterol q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 B2_marca_R23 18 X0 colesterol ef05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 colesterol ef13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 colesterol ef18 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 colesterol q05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 colesterol q13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 colesterol q18 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 colesterol q05 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 colesterol q13 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 colesterol q18 `rcr'
 * mamografia
-capture quietly reghdfe mamografia ef05 ef13 ef18 q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe mamografia q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 B2_marca_R23 18 X0 mamografia ef05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 mamografia ef13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 mamografia ef18 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 mamografia q05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 mamografia q13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 mamografia q18 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 mamografia q05 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 mamografia q13 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 mamografia q18 `rcr'
 * papanicolaou
-capture quietly reghdfe papanicolaou ef05 ef13 ef18 q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe papanicolaou q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 B2_marca_R23 18 X0 papanicolaou ef05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 papanicolaou ef13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 papanicolaou ef18 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 papanicolaou q05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 papanicolaou q13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X0 papanicolaou q18 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 papanicolaou q05 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 papanicolaou q13 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X0 papanicolaou q18 `rcr'
 
 * --- edad >= 18, con covariables X1
 * presion
-capture quietly reghdfe presion ef05 ef13 ef18 q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe presion q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 B2_marca_R23 18 X1 presion ef05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 presion ef13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 presion ef18 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 presion q05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 presion q13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 presion q18 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 presion q05 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 presion q13 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 presion q18 `rcr'
 * hta_dx
-capture quietly reghdfe hta_dx ef05 ef13 ef18 q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe hta_dx q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 B2_marca_R23 18 X1 hta_dx ef05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 hta_dx ef13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 hta_dx ef18 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 hta_dx q05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 hta_dx q13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 hta_dx q18 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 hta_dx q05 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 hta_dx q13 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 hta_dx q18 `rcr'
 * trat_hiper_inc
-capture quietly reghdfe trat_hiper_inc ef05 ef13 ef18 q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe trat_hiper_inc q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 B2_marca_R23 18 X1 trat_hiper_inc ef05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 trat_hiper_inc ef13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 trat_hiper_inc ef18 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 trat_hiper_inc q05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 trat_hiper_inc q13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 trat_hiper_inc q18 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 trat_hiper_inc q05 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 trat_hiper_inc q13 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 trat_hiper_inc q18 `rcr'
 * glucemia
-capture quietly reghdfe glucemia ef05 ef13 ef18 q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe glucemia q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 B2_marca_R23 18 X1 glucemia ef05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 glucemia ef13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 glucemia ef18 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 glucemia q05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 glucemia q13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 glucemia q18 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 glucemia q05 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 glucemia q13 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 glucemia q18 `rcr'
 * trat_hiper
-capture quietly reghdfe trat_hiper ef05 ef13 ef18 q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe trat_hiper q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 B2_marca_R23 18 X1 trat_hiper ef05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 trat_hiper ef13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 trat_hiper ef18 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 trat_hiper q05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 trat_hiper q13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 trat_hiper q18 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 trat_hiper q05 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 trat_hiper q13 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 trat_hiper q18 `rcr'
 * trat_diab
-capture quietly reghdfe trat_diab ef05 ef13 ef18 q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe trat_diab q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 B2_marca_R23 18 X1 trat_diab ef05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 trat_diab ef13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 trat_diab ef18 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 trat_diab q05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 trat_diab q13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 trat_diab q18 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 trat_diab q05 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 trat_diab q13 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 trat_diab q18 `rcr'
 * colesterol
-capture quietly reghdfe colesterol ef05 ef13 ef18 q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe colesterol q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 B2_marca_R23 18 X1 colesterol ef05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 colesterol ef13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 colesterol ef18 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 colesterol q05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 colesterol q13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 colesterol q18 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 colesterol q05 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 colesterol q13 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 colesterol q18 `rcr'
 * mamografia
-capture quietly reghdfe mamografia ef05 ef13 ef18 q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe mamografia q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 B2_marca_R23 18 X1 mamografia ef05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 mamografia ef13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 mamografia ef18 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 mamografia q05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 mamografia q13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 mamografia q18 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 mamografia q05 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 mamografia q13 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 mamografia q18 `rcr'
 * papanicolaou
-capture quietly reghdfe papanicolaou ef05 ef13 ef18 q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
+capture quietly reghdfe papanicolaou q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
 local rcr = _rc
-post_coef `ph' R1 B2_marca_R23 18 X1 papanicolaou ef05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 papanicolaou ef13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 papanicolaou ef18 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 papanicolaou q05 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 papanicolaou q13 `rcr'
-post_coef `ph' R1 B2_marca_R23 18 X1 papanicolaou q18 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 papanicolaou q05 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 papanicolaou q13 `rcr'
+post_coef `ph' R1 B2_solo_R23 18 X1 papanicolaou q18 `rcr'
 
 *------------------------------------------------------------------------------
 * 1E. Event study provincial con la proporcion de REDES 1 de plan_redes (B3)
@@ -847,182 +804,14 @@ post_coef `ph' R1 B3_R1plan 18 X1 papanicolaou r105 `rcr'
 post_coef `ph' R1 B3_R1plan 18 X1 papanicolaou r113 `rcr'
 post_coef `ph' R1 B3_R1plan 18 X1 papanicolaou r118 `rcr'
 
-*------------------------------------------------------------------------------
-* 1F. B3 + exposicion a REDES 2 y 3 (B4)
-*------------------------------------------------------------------------------
-
-* --- edad >= 18, sin covariables
-* presion
-capture quietly reghdfe presion r105 r113 r118 q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 B4_R1plan_R23 18 X0 presion r105 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 presion r113 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 presion r118 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 presion q05 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 presion q13 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 presion q18 `rcr'
-* hta_dx
-capture quietly reghdfe hta_dx r105 r113 r118 q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 B4_R1plan_R23 18 X0 hta_dx r105 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 hta_dx r113 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 hta_dx r118 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 hta_dx q05 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 hta_dx q13 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 hta_dx q18 `rcr'
-* trat_hiper_inc
-capture quietly reghdfe trat_hiper_inc r105 r113 r118 q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 B4_R1plan_R23 18 X0 trat_hiper_inc r105 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 trat_hiper_inc r113 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 trat_hiper_inc r118 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 trat_hiper_inc q05 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 trat_hiper_inc q13 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 trat_hiper_inc q18 `rcr'
-* glucemia
-capture quietly reghdfe glucemia r105 r113 r118 q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 B4_R1plan_R23 18 X0 glucemia r105 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 glucemia r113 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 glucemia r118 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 glucemia q05 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 glucemia q13 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 glucemia q18 `rcr'
-* trat_hiper
-capture quietly reghdfe trat_hiper r105 r113 r118 q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 B4_R1plan_R23 18 X0 trat_hiper r105 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 trat_hiper r113 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 trat_hiper r118 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 trat_hiper q05 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 trat_hiper q13 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 trat_hiper q18 `rcr'
-* trat_diab
-capture quietly reghdfe trat_diab r105 r113 r118 q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 B4_R1plan_R23 18 X0 trat_diab r105 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 trat_diab r113 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 trat_diab r118 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 trat_diab q05 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 trat_diab q13 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 trat_diab q18 `rcr'
-* colesterol
-capture quietly reghdfe colesterol r105 r113 r118 q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 B4_R1plan_R23 18 X0 colesterol r105 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 colesterol r113 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 colesterol r118 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 colesterol q05 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 colesterol q13 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 colesterol q18 `rcr'
-* mamografia
-capture quietly reghdfe mamografia r105 r113 r118 q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 B4_R1plan_R23 18 X0 mamografia r105 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 mamografia r113 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 mamografia r118 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 mamografia q05 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 mamografia q13 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 mamografia q18 `rcr'
-* papanicolaou
-capture quietly reghdfe papanicolaou r105 r113 r118 q05 q13 q18 i.year [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 B4_R1plan_R23 18 X0 papanicolaou r105 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 papanicolaou r113 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 papanicolaou r118 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 papanicolaou q05 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 papanicolaou q13 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X0 papanicolaou q18 `rcr'
-
-* --- edad >= 18, con covariables X1
-* presion
-capture quietly reghdfe presion r105 r113 r118 q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 B4_R1plan_R23 18 X1 presion r105 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 presion r113 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 presion r118 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 presion q05 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 presion q13 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 presion q18 `rcr'
-* hta_dx
-capture quietly reghdfe hta_dx r105 r113 r118 q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 B4_R1plan_R23 18 X1 hta_dx r105 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 hta_dx r113 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 hta_dx r118 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 hta_dx q05 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 hta_dx q13 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 hta_dx q18 `rcr'
-* trat_hiper_inc
-capture quietly reghdfe trat_hiper_inc r105 r113 r118 q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 B4_R1plan_R23 18 X1 trat_hiper_inc r105 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 trat_hiper_inc r113 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 trat_hiper_inc r118 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 trat_hiper_inc q05 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 trat_hiper_inc q13 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 trat_hiper_inc q18 `rcr'
-* glucemia
-capture quietly reghdfe glucemia r105 r113 r118 q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 B4_R1plan_R23 18 X1 glucemia r105 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 glucemia r113 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 glucemia r118 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 glucemia q05 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 glucemia q13 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 glucemia q18 `rcr'
-* trat_hiper
-capture quietly reghdfe trat_hiper r105 r113 r118 q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 B4_R1plan_R23 18 X1 trat_hiper r105 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 trat_hiper r113 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 trat_hiper r118 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 trat_hiper q05 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 trat_hiper q13 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 trat_hiper q18 `rcr'
-* trat_diab
-capture quietly reghdfe trat_diab r105 r113 r118 q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 B4_R1plan_R23 18 X1 trat_diab r105 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 trat_diab r113 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 trat_diab r118 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 trat_diab q05 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 trat_diab q13 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 trat_diab q18 `rcr'
-* colesterol
-capture quietly reghdfe colesterol r105 r113 r118 q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 B4_R1plan_R23 18 X1 colesterol r105 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 colesterol r113 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 colesterol r118 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 colesterol q05 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 colesterol q13 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 colesterol q18 `rcr'
-* mamografia
-capture quietly reghdfe mamografia r105 r113 r118 q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 B4_R1plan_R23 18 X1 mamografia r105 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 mamografia r113 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 mamografia r118 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 mamografia q05 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 mamografia q13 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 mamografia q18 `rcr'
-* papanicolaou
-capture quietly reghdfe papanicolaou r105 r113 r118 q05 q13 q18 i.year $X1 [aw = w] if ${sB18}, absorb(provincia) vce(cluster provincia)
-local rcr = _rc
-post_coef `ph' R1 B4_R1plan_R23 18 X1 papanicolaou r105 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 papanicolaou r113 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 papanicolaou r118 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 papanicolaou q05 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 papanicolaou q13 `rcr'
-post_coef `ph' R1 B4_R1plan_R23 18 X1 papanicolaou q18 `rcr'
-
 *==============================================================================
 * PARTE 2. REDES 2 aparte (2009-2018 con plan_redes; 2005 no se usa)
 *==============================================================================
 
 * Base de la parte 2: mismos filtros que el do-file 09 (celdas validas y sin ingreso cercano a la fecha de campo)
 use `todo', clear
+* did y las variables de la Parte 1 se redefinen abajo: se eliminan para evitar r(110)
+drop did did3A post13 flag cellf gyA ef05 ef13 ef18 r105 r113 r118 q05 q13 q18
 keep if year >= 2009
 keep if d_valida == 1 & celda_cercana != 1 & grupo_tipo != 4 & !missing(plan_redes)
 keep if inlist(cobertura, 0, 1) & ok == 1
@@ -1553,10 +1342,13 @@ post_coef `ph' R2 C6_R2_09_13 40 X1 glucemia_1a did `=_rc'
 *==============================================================================
 postclose `ph'
 use "ENFR/10_resultados", clear
+assert _N == 410     // una fila por llamada a post_coef; si falta alguna, un coeficiente se perdio
 
 * Holm con m fijo: 3 primarios en R1 (glucemia_1a no existe en 2005) y 4 en R2.
 * Si boottest fallo, el p queda missing y no se corrige por menos.
 gen byte pri = inlist(y, "presion", "hta_dx", "trat_hiper_inc") | (analisis == "R2" & y == "glucemia_1a")
+* Holm solo en efectos: no se ajustan tendencias previas ni placebos
+replace pri = 0 if inlist(coef, "ef05", "r105", "q05", "q13", "q18") | substr(spec, 1, 2) == "C6"
 gen byte mm  = cond(analisis == "R1", 3, 4)
 egen long cel = group(analisis spec edad cov coef)
 bysort cel pri (p_wcb): gen double p_holm = (mm - _n + 1) * p_wcb if pri == 1 & !missing(p_wcb)
@@ -1571,7 +1363,7 @@ sort analisis spec edad cov y coef
 save "ENFR/10_resultados", replace
 export delimited using "ENFR/10_resultados.csv", replace
 
-display as text _n "REDES 1 con 2005: coeficiente previo (ef05, r105) y efecto 2013 (ef13, r113), primarios, 18+, con covariables"
+display as text _n "ROBUSTEZ R1 con 2005. ef05/r105 = tendencia previa (2005 menos 2009; positivo = las expuestas venian cayendo); ef13/r113/ef18/r118 NO son efecto de REDES 1 (se confunden con R2/R3 y shocks provinciales): leer junto a q13"
 list spec y coef b se p_wcb p_holm N if analisis == "R1" & pri == 1 & edad == 18 & cov == "X1" & inlist(coef, "did", "ef05", "ef13", "ef18", "r105", "r113", "r118"), sepby(spec y) noobs
 
 display as text _n "REDES 2 (C5 principal), primarios, 18+"
@@ -1588,7 +1380,7 @@ keep if cobertura == 0 & edad >= 18 & ok == 1
 
 preserve
 keep if year >= 2009 & !missing(plan_redes)
-collapse (mean) presion hta_dx trat_hiper_inc colesterol [aw = w], by(year plan_redes)
+collapse (mean) presion hta_dx trat_hiper_inc trat_diab colesterol [aw = w], by(year plan_redes)
 twoway (connected presion year if plan_redes == 0) (connected presion year if plan_redes == 1) ///
        (connected presion year if plan_redes == 2) (connected presion year if plan_redes == 3), ///
        legend(order(1 "plan 0" 2 "REDES 1" 3 "REDES 2" 4 "REDES 3")) xlabel(2009 2013 2018) ///
@@ -1609,12 +1401,17 @@ twoway (connected colesterol year if plan_redes == 0) (connected colesterol year
        legend(order(1 "plan 0" 2 "REDES 1" 3 "REDES 2" 4 "REDES 3")) xlabel(2009 2013 2018) ///
        title("Colesterol medido (placebo) por plan_redes") ytitle("media")
 graph export "ENFR/10_graf_colesterol_plan.png", replace width(1200)
+twoway (connected trat_diab year if plan_redes == 0) (connected trat_diab year if plan_redes == 1) ///
+       (connected trat_diab year if plan_redes == 2) (connected trat_diab year if plan_redes == 3), ///
+       legend(order(1 "plan 0" 2 "REDES 1" 3 "REDES 2" 4 "REDES 3")) xlabel(2009 2013 2018) ///
+       title("Tratamiento de diabetes (condicionado) por plan_redes") ytitle("media")
+graph export "ENFR/10_graf_trat_diab_plan.png", replace width(1200)
 restore
 
 * Por marca de INDEC: solo 2005 y 2013 (misma clasificacion)
 preserve
 keep if inlist(year, 2005, 2013) & !missing(flag)
-collapse (mean) presion hta_dx trat_hiper_inc colesterol [aw = w], by(year flag)
+collapse (mean) presion hta_dx trat_hiper_inc trat_diab colesterol [aw = w], by(year flag)
 twoway (connected presion year if flag == 0) (connected presion year if flag == 1), ///
        legend(order(1 "No Redes (marca 0)" 2 "Redes (marca 1)")) xlabel(2005 2013) ///
        title("Medicion de presion por marca de INDEC") ytitle("media")
@@ -1631,6 +1428,155 @@ twoway (connected colesterol year if flag == 0) (connected colesterol year if fl
        legend(order(1 "No Redes (marca 0)" 2 "Redes (marca 1)")) xlabel(2005 2013) ///
        title("Colesterol medido (placebo) por marca de INDEC") ytitle("media")
 graph export "ENFR/10_graf_colesterol_marca.png", replace width(1200)
+twoway (connected trat_diab year if flag == 0) (connected trat_diab year if flag == 1), ///
+       legend(order(1 "No Redes (marca 0)" 2 "Redes (marca 1)")) xlabel(2005 2013) ///
+       title("Tratamiento de diabetes (condicionado) por marca de INDEC") ytitle("media")
+graph export "ENFR/10_graf_trat_diab_marca.png", replace width(1200)
 restore
+
+*==============================================================================
+* PARTE 4. Doble diferencia contra 2009, estilo csdid_plot: 2005, 2013 y 2018 cada una contra 2009 (base)
+*     Fila A: B1 (solo marca; ef05 ef13 ef18). Fila B: B2 (solo R2/R3, sin marca; q05 q13 q18).
+*     Con covariables (X1), IC 95% t(23) con EE por provincia (no bootstrap). 2005 y 2009 en azul (pre), 2013 y 2018 en rojo.
+*==============================================================================
+use "ENFR/10_resultados", clear
+keep if cov == "X1" & ((spec == "B1_marca" & inlist(coef, "ef05", "ef13", "ef18")) | (spec == "B2_solo_R23" & inlist(coef, "q05", "q13", "q18")))
+gen int ola_ = 2005 if inlist(coef, "ef05", "q05")
+replace ola_ = 2013 if inlist(coef, "ef13", "q13")
+replace ola_ = 2018 if inlist(coef, "ef18", "q18")
+gen double lo = b - invttail(G - 1, 0.025) * se
+gen double hi = b + invttail(G - 1, 0.025) * se
+tempfile es
+save `es'
+use `es', clear
+keep if spec == "B1_marca" & y == "presion"
+local n1 = _N + 1
+set obs `n1'
+replace ola_ = 2009 in `n1'
+replace b = 0 in `n1'
+replace lo = 0 in `n1'
+replace hi = 0 in `n1'
+sort ola_
+twoway (rcap lo hi ola_ if ola_ < 2009, lcolor(navy)) (scatter b ola_ if ola_ < 2009, mcolor(navy)) (scatter b ola_ if ola_ == 2009, mcolor(white) mlcolor(navy)) (rcap lo hi ola_ if ola_ > 2009, lcolor(maroon)) (scatter b ola_ if ola_ > 2009, mcolor(maroon)) (line b ola_, lcolor(gs10)), ///
+       yline(0, lcolor(black)) xline(2009, lpattern(dash) lcolor(black)) xlabel(2005 2009 2013 2018) xscale(range(2004 2019)) ///
+       legend(order(2 "Pre (2005)" 3 "Base 2009" 5 "Contra 2009") rows(1) position(6)) xtitle("Ola") ytitle("Cambio de la brecha (exposicion 0 a 1)") title("Solo marca INDEC: Medicion de presion") graphregion(color(white))
+graph export "ENFR/10_graf_es09_marca_presion.png", replace width(1200)
+use `es', clear
+keep if spec == "B1_marca" & y == "hta_dx"
+local n1 = _N + 1
+set obs `n1'
+replace ola_ = 2009 in `n1'
+replace b = 0 in `n1'
+replace lo = 0 in `n1'
+replace hi = 0 in `n1'
+sort ola_
+twoway (rcap lo hi ola_ if ola_ < 2009, lcolor(navy)) (scatter b ola_ if ola_ < 2009, mcolor(navy)) (scatter b ola_ if ola_ == 2009, mcolor(white) mlcolor(navy)) (rcap lo hi ola_ if ola_ > 2009, lcolor(maroon)) (scatter b ola_ if ola_ > 2009, mcolor(maroon)) (line b ola_, lcolor(gs10)), ///
+       yline(0, lcolor(black)) xline(2009, lpattern(dash) lcolor(black)) xlabel(2005 2009 2013 2018) xscale(range(2004 2019)) ///
+       legend(order(2 "Pre (2005)" 3 "Base 2009" 5 "Contra 2009") rows(1) position(6)) xtitle("Ola") ytitle("Cambio de la brecha (exposicion 0 a 1)") title("Solo marca INDEC: Diagnostico de HTA") graphregion(color(white))
+graph export "ENFR/10_graf_es09_marca_hta_dx.png", replace width(1200)
+use `es', clear
+keep if spec == "B1_marca" & y == "trat_hiper_inc"
+local n1 = _N + 1
+set obs `n1'
+replace ola_ = 2009 in `n1'
+replace b = 0 in `n1'
+replace lo = 0 in `n1'
+replace hi = 0 in `n1'
+sort ola_
+twoway (rcap lo hi ola_ if ola_ < 2009, lcolor(navy)) (scatter b ola_ if ola_ < 2009, mcolor(navy)) (scatter b ola_ if ola_ == 2009, mcolor(white) mlcolor(navy)) (rcap lo hi ola_ if ola_ > 2009, lcolor(maroon)) (scatter b ola_ if ola_ > 2009, mcolor(maroon)) (line b ola_, lcolor(gs10)), ///
+       yline(0, lcolor(black)) xline(2009, lpattern(dash) lcolor(black)) xlabel(2005 2009 2013 2018) xscale(range(2004 2019)) ///
+       legend(order(2 "Pre (2005)" 3 "Base 2009" 5 "Contra 2009") rows(1) position(6)) xtitle("Ola") ytitle("Cambio de la brecha (exposicion 0 a 1)") title("Solo marca INDEC: Tratamiento de HTA (incondicional)") graphregion(color(white))
+graph export "ENFR/10_graf_es09_marca_trat_hiper_inc.png", replace width(1200)
+use `es', clear
+keep if spec == "B1_marca" & y == "trat_diab"
+local n1 = _N + 1
+set obs `n1'
+replace ola_ = 2009 in `n1'
+replace b = 0 in `n1'
+replace lo = 0 in `n1'
+replace hi = 0 in `n1'
+sort ola_
+twoway (rcap lo hi ola_ if ola_ < 2009, lcolor(navy)) (scatter b ola_ if ola_ < 2009, mcolor(navy)) (scatter b ola_ if ola_ == 2009, mcolor(white) mlcolor(navy)) (rcap lo hi ola_ if ola_ > 2009, lcolor(maroon)) (scatter b ola_ if ola_ > 2009, mcolor(maroon)) (line b ola_, lcolor(gs10)), ///
+       yline(0, lcolor(black)) xline(2009, lpattern(dash) lcolor(black)) xlabel(2005 2009 2013 2018) xscale(range(2004 2019)) ///
+       legend(order(2 "Pre (2005)" 3 "Base 2009" 5 "Contra 2009") rows(1) position(6)) xtitle("Ola") ytitle("Cambio de la brecha (exposicion 0 a 1)") title("Solo marca INDEC: Tratamiento de diabetes (condicionado)") graphregion(color(white))
+graph export "ENFR/10_graf_es09_marca_trat_diab.png", replace width(1200)
+use `es', clear
+keep if spec == "B1_marca" & y == "colesterol"
+local n1 = _N + 1
+set obs `n1'
+replace ola_ = 2009 in `n1'
+replace b = 0 in `n1'
+replace lo = 0 in `n1'
+replace hi = 0 in `n1'
+sort ola_
+twoway (rcap lo hi ola_ if ola_ < 2009, lcolor(navy)) (scatter b ola_ if ola_ < 2009, mcolor(navy)) (scatter b ola_ if ola_ == 2009, mcolor(white) mlcolor(navy)) (rcap lo hi ola_ if ola_ > 2009, lcolor(maroon)) (scatter b ola_ if ola_ > 2009, mcolor(maroon)) (line b ola_, lcolor(gs10)), ///
+       yline(0, lcolor(black)) xline(2009, lpattern(dash) lcolor(black)) xlabel(2005 2009 2013 2018) xscale(range(2004 2019)) ///
+       legend(order(2 "Pre (2005)" 3 "Base 2009" 5 "Contra 2009") rows(1) position(6)) xtitle("Ola") ytitle("Cambio de la brecha (exposicion 0 a 1)") title("Solo marca INDEC: Colesterol medido (placebo)") graphregion(color(white))
+graph export "ENFR/10_graf_es09_marca_colesterol.png", replace width(1200)
+use `es', clear
+keep if spec == "B2_solo_R23" & y == "presion"
+local n1 = _N + 1
+set obs `n1'
+replace ola_ = 2009 in `n1'
+replace b = 0 in `n1'
+replace lo = 0 in `n1'
+replace hi = 0 in `n1'
+sort ola_
+twoway (rcap lo hi ola_ if ola_ < 2009, lcolor(navy)) (scatter b ola_ if ola_ < 2009, mcolor(navy)) (scatter b ola_ if ola_ == 2009, mcolor(white) mlcolor(navy)) (rcap lo hi ola_ if ola_ > 2009, lcolor(maroon)) (scatter b ola_ if ola_ > 2009, mcolor(maroon)) (line b ola_, lcolor(gs10)), ///
+       yline(0, lcolor(black)) xline(2009, lpattern(dash) lcolor(black)) xlabel(2005 2009 2013 2018) xscale(range(2004 2019)) ///
+       legend(order(2 "Pre (2005)" 3 "Base 2009" 5 "Contra 2009") rows(1) position(6)) xtitle("Ola") ytitle("Cambio de la brecha (exposicion 0 a 1)") title("Solo R2/R3 (sin marca): Medicion de presion") graphregion(color(white))
+graph export "ENFR/10_graf_es09_r23_presion.png", replace width(1200)
+use `es', clear
+keep if spec == "B2_solo_R23" & y == "hta_dx"
+local n1 = _N + 1
+set obs `n1'
+replace ola_ = 2009 in `n1'
+replace b = 0 in `n1'
+replace lo = 0 in `n1'
+replace hi = 0 in `n1'
+sort ola_
+twoway (rcap lo hi ola_ if ola_ < 2009, lcolor(navy)) (scatter b ola_ if ola_ < 2009, mcolor(navy)) (scatter b ola_ if ola_ == 2009, mcolor(white) mlcolor(navy)) (rcap lo hi ola_ if ola_ > 2009, lcolor(maroon)) (scatter b ola_ if ola_ > 2009, mcolor(maroon)) (line b ola_, lcolor(gs10)), ///
+       yline(0, lcolor(black)) xline(2009, lpattern(dash) lcolor(black)) xlabel(2005 2009 2013 2018) xscale(range(2004 2019)) ///
+       legend(order(2 "Pre (2005)" 3 "Base 2009" 5 "Contra 2009") rows(1) position(6)) xtitle("Ola") ytitle("Cambio de la brecha (exposicion 0 a 1)") title("Solo R2/R3 (sin marca): Diagnostico de HTA") graphregion(color(white))
+graph export "ENFR/10_graf_es09_r23_hta_dx.png", replace width(1200)
+use `es', clear
+keep if spec == "B2_solo_R23" & y == "trat_hiper_inc"
+local n1 = _N + 1
+set obs `n1'
+replace ola_ = 2009 in `n1'
+replace b = 0 in `n1'
+replace lo = 0 in `n1'
+replace hi = 0 in `n1'
+sort ola_
+twoway (rcap lo hi ola_ if ola_ < 2009, lcolor(navy)) (scatter b ola_ if ola_ < 2009, mcolor(navy)) (scatter b ola_ if ola_ == 2009, mcolor(white) mlcolor(navy)) (rcap lo hi ola_ if ola_ > 2009, lcolor(maroon)) (scatter b ola_ if ola_ > 2009, mcolor(maroon)) (line b ola_, lcolor(gs10)), ///
+       yline(0, lcolor(black)) xline(2009, lpattern(dash) lcolor(black)) xlabel(2005 2009 2013 2018) xscale(range(2004 2019)) ///
+       legend(order(2 "Pre (2005)" 3 "Base 2009" 5 "Contra 2009") rows(1) position(6)) xtitle("Ola") ytitle("Cambio de la brecha (exposicion 0 a 1)") title("Solo R2/R3 (sin marca): Tratamiento de HTA (incondicional)") graphregion(color(white))
+graph export "ENFR/10_graf_es09_r23_trat_hiper_inc.png", replace width(1200)
+use `es', clear
+keep if spec == "B2_solo_R23" & y == "trat_diab"
+local n1 = _N + 1
+set obs `n1'
+replace ola_ = 2009 in `n1'
+replace b = 0 in `n1'
+replace lo = 0 in `n1'
+replace hi = 0 in `n1'
+sort ola_
+twoway (rcap lo hi ola_ if ola_ < 2009, lcolor(navy)) (scatter b ola_ if ola_ < 2009, mcolor(navy)) (scatter b ola_ if ola_ == 2009, mcolor(white) mlcolor(navy)) (rcap lo hi ola_ if ola_ > 2009, lcolor(maroon)) (scatter b ola_ if ola_ > 2009, mcolor(maroon)) (line b ola_, lcolor(gs10)), ///
+       yline(0, lcolor(black)) xline(2009, lpattern(dash) lcolor(black)) xlabel(2005 2009 2013 2018) xscale(range(2004 2019)) ///
+       legend(order(2 "Pre (2005)" 3 "Base 2009" 5 "Contra 2009") rows(1) position(6)) xtitle("Ola") ytitle("Cambio de la brecha (exposicion 0 a 1)") title("Solo R2/R3 (sin marca): Tratamiento de diabetes (condicionado)") graphregion(color(white))
+graph export "ENFR/10_graf_es09_r23_trat_diab.png", replace width(1200)
+use `es', clear
+keep if spec == "B2_solo_R23" & y == "colesterol"
+local n1 = _N + 1
+set obs `n1'
+replace ola_ = 2009 in `n1'
+replace b = 0 in `n1'
+replace lo = 0 in `n1'
+replace hi = 0 in `n1'
+sort ola_
+twoway (rcap lo hi ola_ if ola_ < 2009, lcolor(navy)) (scatter b ola_ if ola_ < 2009, mcolor(navy)) (scatter b ola_ if ola_ == 2009, mcolor(white) mlcolor(navy)) (rcap lo hi ola_ if ola_ > 2009, lcolor(maroon)) (scatter b ola_ if ola_ > 2009, mcolor(maroon)) (line b ola_, lcolor(gs10)), ///
+       yline(0, lcolor(black)) xline(2009, lpattern(dash) lcolor(black)) xlabel(2005 2009 2013 2018) xscale(range(2004 2019)) ///
+       legend(order(2 "Pre (2005)" 3 "Base 2009" 5 "Contra 2009") rows(1) position(6)) xtitle("Ola") ytitle("Cambio de la brecha (exposicion 0 a 1)") title("Solo R2/R3 (sin marca): Colesterol medido (placebo)") graphregion(color(white))
+graph export "ENFR/10_graf_es09_r23_colesterol.png", replace width(1200)
 
 log close
