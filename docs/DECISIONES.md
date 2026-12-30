@@ -1,6 +1,8 @@
 # Registro de decisiones metodológicas
 Formato: fecha · decisión · alternativas descartadas · fuente.
 
+- **2026-12-30** · **`dm_dx`, `trat_diab_inc`, `glucemia_1a` e `inc_ord` también en 2005** (`code/01_enfr_unificada.do`; no probado en Stata), a pedido de N. Garcia Balus, con las reglas de 2009-2018. `inc_ord` 2005 = `ranging` 1-18 (cortes propios de la ola: sirve para quintiles dentro de 2005, no para comparar niveles). El do-file 10 no cambia sus estimaciones. Pendiente: verificar contra el manual 2005 los códigos de `ranging` (que 18 no sea no respuesta), `cidi01` y `cidi05`.
+
 - **2026-12-30** · **`hta_dx` y `trat_hiper_inc` se construyen también en 2005** (`code/01_enfr_unificada.do`; no probado en Stata), a pedido de N. Garcia Balus, con la regla de 2009-2018 (0 sin diagnóstico o si nunca se tomó la presión; `ciha01`, `ciha03`). El do-file 10 deja de construirlos aparte. Alternativa descartada: `hipertenso` x `trat_hiper` (dejaba en missing a quien nunca se midió). Pendiente: verificar el salto del cuestionario con `tab ciha01 ciha03, m`; las réplicas en Python de 2005 usan la definición anterior.
 
 - **2026-12-29** · **2005 entra en `enfr_analitica.dta`** (`code/04_tratamiento_cohortes.do`; no probado en Stata), a pedido de N. Garcia Balus. En 2005 `grupo`, `d_redes`, `gvar` y `grupo_tipo` quedan en missing, `d_valida` y `analisis` en 0 y `ola` en 0: el análisis principal (05 a 09) sigue siendo 2009-2018 y su muestra no cambia. El do-file 10 toma 2005 de la base analítica en lugar de apendizarlo desde `enfr_unificada_redes.dta`. Alternativa descartada: asignar tratamiento en 2005 con `plan_redes` (no existe).

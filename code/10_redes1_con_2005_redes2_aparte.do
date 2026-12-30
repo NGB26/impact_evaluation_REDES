@@ -34,13 +34,14 @@
 
  Notas:
   - Outcomes primarios (sin seleccion por diagnostico): presion hta_dx trat_hiper_inc (R1: tres,
-    porque glucemia_1a no existe en 2005) y ademas glucemia_1a en R2. Secundarios: glucemia
+    glucemia_1a existe en 2005 desde 2026-12-30 pero este
+    do-file no la estima en R1) y ademas glucemia_1a en R2. Secundarios: glucemia
     (alguna vez), trat_hiper, trat_diab, dm_dx, trat_diab_inc (condicionados: descriptivos).
     Placebos: colesterol mamografia papanicolaou (mamografia solo mujeres 40+: sus filas
     de 18 y 35 coinciden con las de 40).
   - 2005: hta_dx y trat_hiper_inc vienen de 01, con la misma regla que 2009-2018 (2026-12-30).
     Las replicas en Python usaban otra definicion en 2005: esas cifras ya no tienen que coincidir.
-  - No se usa el quintil de ingreso (no existe para 2005). Tampoco csdid ni DR-DiD.
+  - No se usa el quintil de ingreso (inc_ord existe en 2005 desde 2026-12-30; no incorporado). Tampoco csdid ni DR-DiD.
   - La marca de 2005 no se puede validar a nivel de area (los codigos de area no se enlazan
     entre olas). La marca de 2009 es otra clasificacion y NO se usa.
   - Requiere reghdfe, ftools y boottest (ssc install). Si falla boottest, p_wcb queda missing

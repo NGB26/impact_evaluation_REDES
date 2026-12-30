@@ -55,6 +55,9 @@ gen ingreso = .
 replace ingreso = 1 if inrange(ranging, 0, 6)
 replace ingreso = 2 if inrange(ranging, 7, 12)
 replace ingreso = 3 if inrange(ranging, 13, 18)
+* inc_ord: rango ordinal 1-18 en 2005 (misma logica que 2009 y 2013; 0 queda en missing)
+gen inc_ord = ranging if inrange(ranging, 1, 18)
+tab ranging, m
 
 * NBI: al menos un indicador
 gen nbi = .
@@ -124,6 +127,15 @@ gen trat_diab = .
 replace trat_diab = 1 if ((cidi01==1 & cidi03==1 & cidi04==1) | (cidi01==1 & cidi03==1 & cidi04==3))
 replace trat_diab = 0 if ((cidi01==1 & cidi03==2) | (cidi01==1 & cidi03==1 & cidi04==2))
 
+* Diabetes y glucemia sin seleccion por diagnostico, con la misma regla que 2009-2018
+gen byte dm_dx = (cidi01 == 1) if inlist(cidi01, 1, 2)
+gen byte trat_diab_inc = trat_diab
+replace trat_diab_inc = 0 if cidi01 == 2
+gen byte glucemia_1a = (cidi05 == 1) if inrange(cidi05, 1, 4)
+* Control de codigos de 2005 (verificar contra el manual: cidi05 == 1 = ultimo anio)
+tab cidi01, m
+tab cidi05, m
+
 
 * Practicas preventivas de cancer (rastreo); no son diagnostico de cancer.
 * Mamografia en los ultimos 2 años (mujeres de 40 años o mas) y Papanicolaou en los ultimos
@@ -138,7 +150,7 @@ gen colon_rastreo = .   // no se relevo en esta ola
 
 keep id year etapa1 provincia region pob_urb agl_urb ponderador ingreso nbi cobertura ///
      sexo edad secundario laboral mala_salud acceso presion hipertenso trat_hiper ///
-     colesterol trat_col glucemia trat_diab mamografia papanicolaou colon_rastreo hta_dx trat_hiper_inc
+     colesterol trat_col glucemia trat_diab mamografia papanicolaou colon_rastreo hta_dx trat_hiper_inc dm_dx trat_diab_inc glucemia_1a inc_ord
 destring id ponderador, replace
 recast double id ponderador
 save "ENFR/enfr_2005_clean", replace
@@ -512,7 +524,7 @@ label variable provincia    "Provincia"
 label variable region       "Región estadística"
 label variable ponderador   "Ponderador de la persona seleccionada"
 label variable ingreso      "Grupos de rango del ingreso total mensual del hogar (pesos de cada ola)"
-label variable inc_ord     "Ingreso ordinal del hogar para quintiles dentro de cada ola (rango 1-17 en 2009 y 2013; monto en 2018): la escala cambia por ola"
+label variable inc_ord     "Ingreso ordinal del hogar para quintiles dentro de cada ola (rango 1-18 en 2005 y 1-17 en 2009 y 2013; monto en 2018): la escala cambia por ola"
 label variable nbi          "Al menos un indicador de NBI (no existe en 2013 ni 2018)"
 label variable cobertura    "Cobertura de salud (1 = obra social/prepaga)"
 label variable sexo         "Sexo de la persona seleccionada"
