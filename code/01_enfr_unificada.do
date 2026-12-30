@@ -95,6 +95,15 @@ gen trat_hiper = .
 replace trat_hiper = 1 if (ciha03==2 & ((ciha04==1 & ciha05==1) | (ciha04==1 & ciha05==3)))
 replace trat_hiper = 0 if ((ciha03==2 & ciha04==2) | (ciha03==2 & ciha05==2))
 
+* Outcomes sin seleccion por diagnostico, con la misma regla que 2009-2018 (2026-12-30):
+* quien no tiene diagnostico o nunca se tomo la presion cuenta como 0.
+gen byte hta_dx = (ciha03 == 2) if inlist(ciha03, 1, 2, 3)
+replace hta_dx = 0 if ciha01 == 2
+gen byte trat_hiper_inc = trat_hiper
+replace trat_hiper_inc = 0 if inlist(ciha03, 1, 3) | ciha01 == 2
+* Control del salto del cuestionario: ciha03 deberia estar vacia si ciha01 == 2
+tab ciha01 ciha03, m
+
 * Colesterol: medido en el ultimo año
 gen colesterol = .
 replace colesterol = 1 if (cico01==1 & cico02==1)
@@ -129,7 +138,7 @@ gen colon_rastreo = .   // no se relevo en esta ola
 
 keep id year etapa1 provincia region pob_urb agl_urb ponderador ingreso nbi cobertura ///
      sexo edad secundario laboral mala_salud acceso presion hipertenso trat_hiper ///
-     colesterol trat_col glucemia trat_diab mamografia papanicolaou colon_rastreo
+     colesterol trat_col glucemia trat_diab mamografia papanicolaou colon_rastreo hta_dx trat_hiper_inc
 destring id ponderador, replace
 recast double id ponderador
 save "ENFR/enfr_2005_clean", replace
