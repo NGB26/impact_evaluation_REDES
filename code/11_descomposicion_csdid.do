@@ -3,6 +3,7 @@
   Por que difieren los csdid de trat_hiper entre main_dofile.do (MD, linea 1409)
   e IMPACT_EVALUATION.do (IE, lineas 80 y 87): se cambia una cosa por vez.
   Requiere: haber corrido 01 a 04. No modifica ninguna base.
+  "IE" es la version anterior al 2026-12-30: con La Pampa (g=4) y sin cluster.
   Todo lleva cluster(provincia): los ATT de los pasos 0 y 8 deben reproducir los
   de MD 1409 e IE 80; los errores estandar no.
 ==============================================================================*/
