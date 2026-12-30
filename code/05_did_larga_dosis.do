@@ -67,7 +67,7 @@ bysort year: tabstat meses_en_redes, by(plan_redes) statistics(n min mean max) c
 * 2. Variables de tratamiento continuo
 *==============================================================================
 * meses_exposicion (03) = meses en REDES censurados en 0; vale 0 para plan_redes == 0
-gen double dosis_a  = meses_exposicion / 12
+gen double dosis_a  = meses_exposicion 
 gen double dosis_r1 = dosis_a * (plan_redes == 1)
 gen double dosis_r2 = dosis_a * (plan_redes == 2)
 gen double dosis_r3 = dosis_a * (plan_redes == 3)
